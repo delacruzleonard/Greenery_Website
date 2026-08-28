@@ -1,0 +1,38 @@
+import Image from "next/image";
+import { eventsTeaserImage } from "@/content/gallery";
+import { eventOccasions } from "@/content/venues";
+import { Container } from "@/components/ui/Container";
+import { Button } from "@/components/ui/Button";
+import { FadeIn } from "@/components/ui/FadeIn";
+
+export function EventsTeaser() {
+  return (
+    <section className="relative min-h-[70vh] overflow-hidden">
+      <Image
+        src={eventsTeaserImage.src}
+        alt={eventsTeaserImage.alt}
+        fill
+        className="object-cover"
+        sizes="100vw"
+      />
+      <div className="absolute inset-0 bg-forest/55" />
+      <Container className="relative flex min-h-[70vh] items-center py-24">
+        <FadeIn className="max-w-xl text-ivory">
+          <p className="eyebrow text-brass">Weddings & gatherings</p>
+          <h2 className="mt-4 font-display text-4xl leading-tight md:text-6xl">
+            Say I do among the trees
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-ivory/85">
+            Six themed venues — from a 300-guest pavilion to a country barn and a floating gazebo — for weddings, debuts, prenups, and teams.
+          </p>
+          <p className="mt-4 text-sm text-ivory/70">{eventOccasions.join(" · ")}</p>
+          <div className="mt-8">
+            <Button href="/events" variant="brass">
+              Plan your event
+            </Button>
+          </div>
+        </FadeIn>
+      </Container>
+    </section>
+  );
+}

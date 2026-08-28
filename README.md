@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Greenery
 
-## Getting Started
+Frontend marketing site for **The Greenery Hotel and Resort** in Baliwag, Bulacan — Next.js, TypeScript, and Tailwind CSS.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js App Router
+- Tailwind CSS v4
+- Framer Motion
+- Typed content in `src/content/` (swap for a CMS later)
 
-## Learn More
+Photography is Unsplash placeholders referenced from content modules. Replace URLs in `src/content` with official estate photos when available.
 
-To learn more about Next.js, take a look at the following resources:
+Inquiry forms are frontend-only: validation, success state, `sessionStorage`, and a mailto draft to `rooms.thegreenery@gmail.com`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Progress
 
-## Deploy on Vercel
+### Phase 1 — Frontend site (done)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Static marketing site with inquiry booking. No backend.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Area | Status | Notes |
+| --- | --- | --- |
+| Scaffold (Next.js, Tailwind, fonts, tokens) | Done | Ivory / forest / leaf / brass palette |
+| Layout chrome | Done | Announcement bar, sticky header, mobile nav, footer, newsletter |
+| Content modules | Done | `src/content/` — rooms, dining, venues, experiences, gallery, site |
+| Home | Done | Hero, intro, icon row, Stay/Dine/Gather, signature places, dining, events, inquiry strip |
+| Stay | Done | Listing + 4 details: hotel room, single villa, corporate, grand villa |
+| Dining | Done | Listing + Verdure, Matsuri, Fortune |
+| Experiences | Done | Pools, gazebo, lighthouse, barn, lake, casino (restrained) |
+| Events | Done | Six venues + plan-your-event CTA |
+| Book / Contact / Getting here | Done | Inquiry form with dates, guests, room, intent |
+| About / Gallery / House rules / Privacy | Done | Gallery filters + lightbox |
+| Motion + SEO | Done | Page fade, scroll reveals, sitemap, robots, JSON-LD |
+
+**Routes shipped**
+
+- `/` `/stay` `/stay/[slug]` `/dining` `/dining/[slug]` `/experiences` `/events`
+- `/book` `/contact` `/getting-here` `/about` `/gallery` `/house-rules` `/privacy`
+
+### Phase 2 — Inquiry API + email (not started)
+
+- `POST /api/inquiries` to `rooms.thegreenery@gmail.com`
+- Spam honeypot
+- Confirmation email to the guest
+
+### Phase 3 — CMS (not started)
+
+- Headless CMS (Sanity or Contentful) for copy, rates, and photos
+- Replace `src/content/*.ts`
+
+### Phase 4 — Live booking (not started)
+
+- Availability / channel manager only if operations want it
+- Until then, inquiry stays the product
+
+### Phase 5 — Staff admin (not started)
+
+- Inquiry inbox, event leads, gallery upload, auth
+
+---
+
+## Next up
+
+1. Swap Unsplash placeholders for official Facebook / Instagram photos (`src/content` image URLs).
+2. Confirm live rates and restaurant hours with the resort, then update `src/content/rooms.ts` and `src/content/dining.ts`.
+3. Phase 2: wire the inquiry form to email without changing the UI.
+4. Publish to GitHub (commit the site, then **Publish Branch** in Cursor Source Control).
