@@ -1,3 +1,28 @@
+export const staffEase = [0.16, 1, 0.3, 1] as const;
+
+export const staffPage = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: 4 },
+  transition: { duration: 0.2, ease: staffEase },
+};
+
+export const staffStagger = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.05, delayChildren: 0.04 },
+  },
+};
+
+export const staffItem = {
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: staffEase },
+  },
+};
+
 export const fadeUp = {
   hidden: { opacity: 0, y: 40 },
   visible: {

@@ -11,7 +11,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Public site works without a database (content falls back to `src/content/`). Admin login and inquiry inbox need Supabase — follow [docs/supabase-setup.md](docs/supabase-setup.md).
+Public site works without a database (content falls back to `src/content/`). Admin login and inquiry inbox need Supabase — follow [docs/supabase-setup.md](docs/supabase-setup.md). Deploy: [docs/deploy.md](docs/deploy.md).
 
 ```bash
 copy .env.example .env
@@ -58,7 +58,8 @@ Guest marketing site: stay, dining, experiences, events, book, contact, gallery.
 
 - Optional Resend email on new inquiry
 - File uploads (currently image URLs)
-- Live room calendar / payments (Phase 4)
+
+There is no payment or live calendar in this product. Staff confirm stays by email or phone.
 
 ## GitHub
 

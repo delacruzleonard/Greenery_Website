@@ -109,7 +109,15 @@ export async function getSettingsMap() {
   }
 }
 
-export type PublicContact = typeof site.contact;
+export type PublicContact = {
+  roomsEmail: string;
+  globe: string;
+  sun: string;
+  landline: string;
+  globeHref: string;
+  sunHref: string;
+  landlineHref: string;
+};
 
 export function toTelHref(display: string, fallback: string) {
   const digits = display.replace(/\D/g, "");

@@ -1,5 +1,5 @@
 import { PageFade } from "@/components/ui/PageFade";
 
-export default function Template({ children }: { children: React.ReactNode }) {
+export default function PublicTemplate({ children }: { children: React.ReactNode }) {
   return <PageFade>{children}</PageFade>;
 }

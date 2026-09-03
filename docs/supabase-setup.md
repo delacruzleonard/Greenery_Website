@@ -56,7 +56,27 @@ npm run db:seed
 
 Check **Table Editor** in Supabase: you should see `Inquiry`, `Room`, `Restaurant`, `Venue`, `GalleryImage`, `Setting`.
 
-## 7. Try it
+Then lock the tables so the public anon key cannot read them (the Next.js server still can):
+
+```powershell
+npm run db:rls
+```
+
+If that command cannot reach the database, paste [`prisma/rls.sql`](../prisma/rls.sql) into **Supabase → SQL Editor → Run**.
+
+## 8. Auth URLs (before a public deploy)
+
+**Authentication → URL configuration:**
+
+- **Site URL** — local: `http://localhost:3000` — production: your Vercel URL (then the custom domain)
+- **Redirect URLs** — include:
+  - `http://localhost:3000/**`
+  - `http://localhost:3000/admin/**`
+  - `https://YOUR-PROJECT.vercel.app/**`
+
+Update Site URL when you move from localhost to Vercel.
+
+## 9. Try it
 
 - Public site: [http://localhost:3000/book](http://localhost:3000/book) — submit an inquiry
 - Admin: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)

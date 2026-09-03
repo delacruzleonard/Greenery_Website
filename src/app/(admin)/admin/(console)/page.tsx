@@ -1,5 +1,6 @@
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { AdminKpis } from "@/components/admin/AdminKpis";
 
 export default async function AdminHomePage() {
   let newCount = 0;
@@ -24,7 +25,7 @@ export default async function AdminHomePage() {
   }
 
   const cards = [
-    { label: "New inquiries", value: newCount },
+    { label: "New inquiries", value: newCount, emphasize: true },
     { label: "Staycation", value: stay },
     { label: "Dining", value: dining },
     { label: "Events", value: event },
@@ -36,19 +37,16 @@ export default async function AdminHomePage() {
       <p className="eyebrow">Overview</p>
       <h1 className="mt-2 font-display text-4xl text-forest">Dashboard</h1>
       {!isSupabaseConfigured() || !dbOk ? (
-        <p className="mt-4 max-w-xl text-sm text-ink/70">
-          Connect Supabase (see README) then run <code className="text-leaf">npx prisma db push</code> and{" "}
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/70">
+          Connect Supabase, then run <code className="text-leaf">npx prisma db push</code> and{" "}
           <code className="text-leaf">npm run db:seed</code>. Counts stay at zero until the database is live.
         </p>
-      ) : null}
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {cards.map((card) => (
-          <li key={card.label} className="border border-hairline bg-paper p-5">
-            <p className="text-[11px] tracking-[0.16em] uppercase text-moss">{card.label}</p>
-            <p className="mt-3 font-display text-4xl text-forest">{card.value}</p>
-          </li>
-        ))}
-      </ul>
+      ) : (
+        <p className="mt-3 max-w-xl text-sm text-ink/60">
+          New requests land in Inquiries. Confirm by email or phone — there is no payment step.
+        </p>
+      )}
+      <AdminKpis cards={cards} />
     </div>
   );
 }

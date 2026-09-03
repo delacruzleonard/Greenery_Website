@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { AdminEmpty } from "@/components/admin/AdminEmpty";
 
 type RoomRow = {
   slug: string;
@@ -13,11 +14,18 @@ type RoomRow = {
   priceNote: string;
 };
 
+const inputClass =
+  "mt-2 h-11 w-full border border-hairline bg-ivory px-3 text-sm text-ink transition-colors duration-200 focus:border-leaf";
+const areaClass =
+  "mt-2 w-full border border-hairline bg-ivory px-3 py-2 text-sm text-ink transition-colors duration-200 focus:border-leaf";
+
 export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
   const [items, setItems] = useState(rooms);
+  const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
   async function save(room: RoomRow) {
+    setSaving(room.slug);
     setMessage("");
     const response = await fetch(`/api/admin/rooms/${room.slug}`, {
       method: "PATCH",
@@ -25,6 +33,7 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
       body: JSON.stringify(room),
     });
     const body = await response.json().catch(() => ({}));
+    setSaving(null);
     if (!response.ok) {
       setMessage(body.error || "Could not save");
       return;
@@ -37,16 +46,20 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
   }
 
   if (!items.length) {
-    return <p className="mt-8 text-sm text-ink/60">Seed the database to edit rooms.</p>;
+    return (
+      <AdminEmpty>
+        Seed the database to edit rooms (<code className="text-leaf">npm run db:seed</code>).
+      </AdminEmpty>
+    );
   }
 
   return (
-    <div className="mt-8 space-y-10">
+    <div className="mt-8 space-y-6">
       {message ? <p className="text-sm text-leaf">{message}</p> : null}
       {items.map((room) => (
         <form
           key={room.slug}
-          className="border border-hairline bg-paper p-6"
+          className="border border-hairline bg-paper p-6 transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(28,58,46,0.05)]"
           onSubmit={(event) => {
             event.preventDefault();
             save(room);
@@ -56,7 +69,7 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
           <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
             Name
             <input
-              className="mt-2 h-11 w-full border border-hairline px-3 text-sm"
+              className={inputClass}
               value={room.name}
               onChange={(event) => update(room.slug, { name: event.target.value })}
             />
@@ -65,7 +78,7 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
             From price (PHP)
             <input
               type="number"
-              className="mt-2 h-11 w-full border border-hairline px-3 text-sm"
+              className={inputClass}
               value={room.fromPrice}
               onChange={(event) => update(room.slug, { fromPrice: Number(event.target.value) })}
             />
@@ -73,7 +86,7 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
           <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
             Occupancy
             <input
-              className="mt-2 h-11 w-full border border-hairline px-3 text-sm"
+              className={inputClass}
               value={room.occupancy}
               onChange={(event) => update(room.slug, { occupancy: event.target.value })}
             />
@@ -81,7 +94,7 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
           <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
             Summary
             <textarea
-              className="mt-2 w-full border border-hairline px-3 py-2 text-sm"
+              className={areaClass}
               rows={3}
               value={room.summary}
               onChange={(event) => update(room.slug, { summary: event.target.value })}
@@ -90,14 +103,16 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
           <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
             Description
             <textarea
-              className="mt-2 w-full border border-hairline px-3 py-2 text-sm"
+              className={areaClass}
               rows={5}
               value={room.description}
               onChange={(event) => update(room.slug, { description: event.target.value })}
             />
           </label>
           <div className="mt-5">
-            <Button type="submit">Save stay</Button>
+            <Button type="submit" disabled={saving === room.slug}>
+              {saving === room.slug ? "Saving…" : "Save stay"}
+            </Button>
           </div>
         </form>
       ))}

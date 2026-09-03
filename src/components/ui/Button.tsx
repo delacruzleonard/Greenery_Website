@@ -8,6 +8,7 @@ type ButtonProps = {
   className?: string;
   type?: "button" | "submit";
   onClick?: () => void;
+  disabled?: boolean;
 };
 
 const styles = {
@@ -29,9 +30,10 @@ export function Button({
   className,
   type = "button",
   onClick,
+  disabled,
 }: ButtonProps) {
   const classNames = cn(
-    "inline-flex items-center justify-center gap-2 px-6 py-3 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-300 rounded-[2px]",
+    "inline-flex items-center justify-center gap-2 px-6 py-3 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-200 rounded-[2px] disabled:pointer-events-none disabled:opacity-50",
     styles[variant],
     className,
   );
@@ -54,7 +56,7 @@ export function Button({
   }
 
   return (
-    <button type={type} onClick={onClick} className={classNames}>
+    <button type={type} onClick={onClick} className={classNames} disabled={disabled}>
       {children}
     </button>
   );
