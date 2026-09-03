@@ -1,7 +1,7 @@
 import { Cormorant_Garamond, Outfit } from "next/font/google";
 import type { Metadata } from "next";
 import { site } from "@/content/site";
-import { SiteShell } from "@/components/layout/SiteShell";
+import { getPublicContact } from "@/lib/cms";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -33,26 +33,27 @@ export const metadata: Metadata = {
   },
 };
 
-const hotelJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Hotel",
-  name: site.legalName,
-  description: site.description,
-  url: site.url,
-  telephone: site.contact.globeHref.replace("tel:", ""),
-  email: site.contact.roomsEmail,
-  founder: site.founders.couple,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.line1,
-    addressLocality: "Baliwag",
-    addressRegion: "Bulacan",
-    addressCountry: "PH",
-  },
-  sameAs: [site.social.facebook, site.social.instagram],
-};
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const contact = await getPublicContact();
+  const hotelJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Hotel",
+    name: site.legalName,
+    description: site.description,
+    url: site.url,
+    telephone: contact.globeHref.replace("tel:", ""),
+    email: contact.roomsEmail,
+    founder: site.founders.couple,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.address.line1,
+      addressLocality: "Baliwag",
+      addressRegion: "Bulacan",
+      addressCountry: "PH",
+    },
+    sameAs: [site.social.facebook, site.social.instagram],
+  };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-ivory font-sans text-ink">
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelJsonLd) }}
         />
-        <SiteShell>{children}</SiteShell>
+        {children}
       </body>
     </html>
   );

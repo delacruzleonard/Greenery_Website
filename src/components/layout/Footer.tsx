@@ -26,7 +26,7 @@ function InstagramIcon() {
   );
 }
 
-export function Footer() {
+export function Footer({ contact }: { contact: typeof site.contact }) {
   const [subscribed, setSubscribed] = useState(false);
 
   return (
@@ -91,12 +91,12 @@ export function Footer() {
               {site.address.line2}
             </p>
             <p className="mt-4 text-sm text-ivory/80">
-              <a href={site.contact.globeHref} className="hover:text-brass">
-                {site.contact.globe}
+              <a href={contact.globeHref} className="hover:text-brass">
+                {contact.globe}
               </a>
               {" · "}
-              <a href={`mailto:${site.contact.roomsEmail}`} className="hover:text-brass">
-                {site.contact.roomsEmail}
+              <a href={`mailto:${contact.roomsEmail}`} className="hover:text-brass">
+                {contact.roomsEmail}
               </a>
             </p>
             <Link href={site.mapLink} className="mt-3 inline-block text-[11px] tracking-[0.2em] uppercase text-brass">

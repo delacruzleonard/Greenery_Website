@@ -2,18 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { galleryCategories, galleryItems, type GalleryCategory } from "@/content/gallery";
+import { galleryCategories, type GalleryCategory, type GalleryItem } from "@/content/gallery";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { cn } from "@/lib/cn";
 
-export function GalleryGrid() {
+export function GalleryGrid({ items: allItems }: { items: GalleryItem[] }) {
   const [filter, setFilter] = useState<GalleryCategory | "all">("all");
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
   const items = useMemo(
-    () => (filter === "all" ? galleryItems : galleryItems.filter((item) => item.category === filter)),
-    [filter],
+    () => (filter === "all" ? allItems : allItems.filter((item) => item.category === filter)),
+    [filter, allItems],
   );
 
   return (

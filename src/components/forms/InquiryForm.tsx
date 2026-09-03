@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { rooms } from "@/content/rooms";
 import { site } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -18,6 +17,8 @@ type Intent = (typeof INTENTS)[number]["id"];
 
 const STORAGE_KEY = "greenery-inquiry";
 
+type RoomChoice = { slug: string; name: string };
+
 type Inquiry = {
   intent: Intent;
   checkIn: string;
@@ -31,27 +32,37 @@ type Inquiry = {
   notes: string;
 };
 
-const empty: Inquiry = {
-  intent: "staycation",
-  checkIn: "",
-  checkOut: "",
-  adults: "2",
-  children: "0",
-  room: rooms[0].slug,
-  name: "",
-  email: "",
-  phone: "",
-  notes: "",
-};
-
 function asIntent(value: string | null): Intent {
   return INTENTS.some((item) => item.id === value) ? (value as Intent) : "staycation";
 }
 
-export function InquiryForm({ compact = false }: { compact?: boolean }) {
+export function InquiryForm({
+  compact = false,
+  rooms,
+  roomsEmail,
+}: {
+  compact?: boolean;
+  rooms: RoomChoice[];
+  roomsEmail: string;
+}) {
   const params = useSearchParams();
+  const fallbackSlug = rooms[0]?.slug ?? "";
+  const empty: Inquiry = {
+    intent: "staycation",
+    checkIn: "",
+    checkOut: "",
+    adults: "2",
+    children: "0",
+    room: fallbackSlug,
+    name: "",
+    email: "",
+    phone: "",
+    notes: "",
+  };
   const [form, setForm] = useState<Inquiry>(empty);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const stored = sessionStorage.getItem(STORAGE_KEY);
@@ -90,19 +101,46 @@ export function InquiryForm({ compact = false }: { compact?: boolean }) {
       `Stay: ${roomName}`,
       `Notes: ${form.notes || "—"}`,
     ].join("\n");
-    return `mailto:${site.contact.roomsEmail}?subject=${encodeURIComponent(
+    return `mailto:${roomsEmail}?subject=${encodeURIComponent(
       `Inquiry — ${form.intent} — ${form.name}`,
     )}&body=${encodeURIComponent(body)}`;
-  }, [form]);
+  }, [form, rooms, roomsEmail]);
 
   function update<K extends keyof Inquiry>(key: K, value: Inquiry[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...form, submitted: true }));
-    setSuccess(true);
+    setError("");
+    setSubmitting(true);
+    const formEl = event.currentTarget as HTMLFormElement;
+    const website = (formEl.elements.namedItem("website") as HTMLInputElement | null)?.value;
+    const response = await fetch("/api/inquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        intent: form.intent,
+        checkIn: form.checkIn,
+        checkOut: form.checkOut,
+        adults: form.adults,
+        children: form.children,
+        room: form.room,
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        notes: form.notes,
+        website,
+      }),
+    });
+    setSubmitting(false);
+    if (response.status === 200 || response.status === 201) {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...form, submitted: true }));
+      setSuccess(true);
+      return;
+    }
+    const body = await response.json().catch(() => ({}));
+    setError(body.error || "Could not send inquiry. Please call or email the resort.");
   }
 
   if (success) {
@@ -111,7 +149,7 @@ export function InquiryForm({ compact = false }: { compact?: boolean }) {
         <p className="eyebrow">Request received</p>
         <h3 className="mt-4 font-display text-3xl text-forest">We’ll confirm within 1–2 business days</h3>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink/70">
-          Your inquiry is saved in this browser session. Open email to send it now, or wait — a live inbox arrives in a later phase.
+          Your inquiry is with our reservations team. Open email if you also want a copy in your inbox.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button href={mailto} variant="primary">
@@ -135,7 +173,15 @@ export function InquiryForm({ compact = false }: { compact?: boolean }) {
   const label = "block text-[11px] tracking-[0.16em] uppercase text-moss";
 
   return (
-    <form onSubmit={onSubmit} className={cn(compact ? "" : "space-y-14")}>
+    <form onSubmit={onSubmit} className={cn("relative", compact ? "" : "space-y-14")}>
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+        aria-hidden="true"
+      />
       <fieldset>
         <legend className="font-display text-3xl text-forest">How can we help?</legend>
         <div className="mt-6 flex flex-wrap gap-2">
@@ -267,7 +313,8 @@ export function InquiryForm({ compact = false }: { compact?: boolean }) {
       </fieldset>
 
       <div className={cn("flex flex-wrap items-center gap-4", compact ? "mt-10" : "")}>
-        <Button type="submit">Submit inquiry</Button>
+        {error ? <p className="w-full text-sm text-red-800">{error}</p> : null}
+        <Button type="submit">{submitting ? "Sending…" : "Submit inquiry"}</Button>
         <p className="max-w-sm text-xs leading-relaxed text-ink/55">{site.ratesDisclaimer}</p>
       </div>
     </form>

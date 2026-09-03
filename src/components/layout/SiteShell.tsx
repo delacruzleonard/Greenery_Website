@@ -1,8 +1,11 @@
+import { getAnnouncement, getPublicContact } from "@/lib/cms";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export async function SiteShell({ children }: { children: React.ReactNode }) {
+  const [announcement, contact] = await Promise.all([getAnnouncement(), getPublicContact()]);
+
   return (
     <>
       <a
@@ -11,12 +14,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <AnnouncementBar />
+      <AnnouncementBar text={announcement} />
       <Header />
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer />
+      <Footer contact={contact} />
     </>
   );
 }

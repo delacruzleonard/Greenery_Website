@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
-import { rooms } from "@/content/rooms";
-import { restaurants } from "@/content/dining";
+import { getRestaurants, getRooms } from "@/lib/cms";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [rooms, restaurants] = await Promise.all([getRooms(), getRestaurants()]);
   const staticPaths = [
     "",
     "/stay",

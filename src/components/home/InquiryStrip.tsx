@@ -2,16 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { rooms } from "@/content/rooms";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
-export function InquiryStrip() {
+type RoomChoice = { slug: string; name: string };
+
+export function InquiryStrip({ rooms }: { rooms: RoomChoice[] }) {
   const router = useRouter();
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [adults, setAdults] = useState("2");
-  const [room, setRoom] = useState(rooms[0].slug);
+  const [room, setRoom] = useState(rooms[0]?.slug ?? "");
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();

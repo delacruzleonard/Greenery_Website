@@ -1,6 +1,6 @@
 # The Greenery
 
-Frontend marketing site for **The Greenery Hotel and Resort** in Baliwag, Bulacan — Next.js, TypeScript, and Tailwind CSS.
+Hotel and resort site for **The Greenery** in Baliwag, Bulacan — public marketing pages plus a staff admin in **one** Next.js app.
 
 ## Run locally
 
@@ -11,16 +11,27 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Public site works without a database (content falls back to `src/content/`). Admin login and inquiry inbox need Supabase — follow [docs/supabase-setup.md](docs/supabase-setup.md).
+
+```bash
+copy .env.example .env
+npx prisma generate
+npx prisma db push
+npm run db:seed
+```
+
+Admin: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
+
 ## Stack
 
-- Next.js App Router
-- Tailwind CSS v4
-- Framer Motion
-- Typed content in `src/content/` (swap for a CMS later)
+- Next.js App Router, Tailwind CSS v4, Framer Motion
+- Supabase Postgres + Auth (free tier)
+- Prisma
+- Vitest (`npm test`)
 
-Photography is Unsplash placeholders referenced from content modules. Replace URLs in `src/content` with official estate photos when available.
+## Tests
 
-Inquiry forms are frontend-only: validation, success state, `sessionStorage`, and a mailto draft to `rooms.thegreenery@gmail.com`.
+Cases live in [docs/test-cases](docs/test-cases). GitHub Actions runs `npm test` on pull requests.
 
 ---
 
@@ -28,52 +39,29 @@ Inquiry forms are frontend-only: validation, success state, `sessionStorage`, an
 
 ### Phase 1 — Frontend site (done)
 
-Static marketing site with inquiry booking. No backend.
+Guest marketing site: stay, dining, experiences, events, book, contact, gallery.
 
-| Area | Status | Notes |
+### Phase 2 — Admin + inquiries (done in repo; connect Supabase to go live)
+
+| Sprint | Status | Notes |
 | --- | --- | --- |
-| Scaffold (Next.js, Tailwind, fonts, tokens) | Done | Ivory / forest / leaf / brass palette |
-| Layout chrome | Done | Announcement bar, sticky header, mobile nav, footer, newsletter |
-| Content modules | Done | `src/content/` — rooms, dining, venues, experiences, gallery, site |
-| Home | Done | Hero, intro, icon row, Stay/Dine/Gather, signature places, dining, events, inquiry strip |
-| Stay | Done | Listing + 4 details: hotel room, single villa, corporate, grand villa |
-| Dining | Done | Listing + Verdure, Matsuri, Fortune |
-| Experiences | Done | Pools, gazebo, lighthouse, barn, lake, casino (restrained) |
-| Events | Done | Six venues + plan-your-event CTA |
-| Book / Contact / Getting here | Done | Inquiry form with dates, guests, room, intent |
-| About / Gallery / House rules / Privacy | Done | Gallery filters + lightbox |
-| Motion + SEO | Done | Page fade, scroll reveals, sitemap, robots, JSON-LD |
+| 0 Test harness | Done | Vitest, `docs/test-cases`, `.github/workflows/test.yml` |
+| 1 Admin auth | Done | `/admin/login` via Supabase Auth, no public header |
+| 2 Database | Done | Prisma schema + seed (run against your Supabase project) |
+| 3 Inquiries | Done | `POST /api/inquiries`, honeypot, admin inbox + status |
+| 4 Content admin | Done | Stays, dining, events, gallery, settings |
+| 5 Public from DB | Done | Pages read Prisma with content fallback; `robots` disallows `/admin` |
 
-**Routes shipped**
+**Staff routes:** `/admin` `/admin/inquiries` `/admin/stays` `/admin/dining` `/admin/events` `/admin/gallery` `/admin/settings`
 
-- `/` `/stay` `/stay/[slug]` `/dining` `/dining/[slug]` `/experiences` `/events`
-- `/book` `/contact` `/getting-here` `/about` `/gallery` `/house-rules` `/privacy`
+### Later
 
-### Phase 2 — Inquiry API + email (not started)
+- Optional Resend email on new inquiry
+- File uploads (currently image URLs)
+- Live room calendar / payments (Phase 4)
 
-- `POST /api/inquiries` to `rooms.thegreenery@gmail.com`
-- Spam honeypot
-- Confirmation email to the guest
+## GitHub
 
-### Phase 3 — CMS (not started)
+Repo: [delacruzleonard/Greenery_Website](https://github.com/delacruzleonard/Greenery_Website)
 
-- Headless CMS (Sanity or Contentful) for copy, rates, and photos
-- Replace `src/content/*.ts`
-
-### Phase 4 — Live booking (not started)
-
-- Availability / channel manager only if operations want it
-- Until then, inquiry stays the product
-
-### Phase 5 — Staff admin (not started)
-
-- Inquiry inbox, event leads, gallery upload, auth
-
----
-
-## Next up
-
-1. Swap Unsplash placeholders for official Facebook / Instagram photos (`src/content` image URLs).
-2. Confirm live rates and restaurant hours with the resort, then update `src/content/rooms.ts` and `src/content/dining.ts`.
-3. Phase 2: wire the inquiry form to email without changing the UI.
-4. Publish to GitHub (commit the site, then **Publish Branch** in Cursor Source Control).
+Do not commit `.env`. Partner gets keys privately and uses the same Supabase project.

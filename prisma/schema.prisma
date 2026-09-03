@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  intent    String
+  checkIn   String?
+  checkOut  String?
+  adults    Int
+  children  Int      @default(0)
+  roomSlug  String?
+  name      String
+  email     String
+  phone     String
+  notes     String   @default("")
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Room {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  shortName   String
+  category    String
+  occupancy   String
+  maxGuests   Int
+  fromPrice   Int
+  priceNote   String
+  summary     String
+  description String
+  features    Json
+  amenities   Json
+  images      Json
+  rates       Json
+}
+
+model Restaurant {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  cuisine     String
+  eyebrow     String
+  summary     String
+  description String
+  highlights  Json
+  phone       String
+  phoneHref   String
+  hours       String
+  images      Json
+}
+
+model Venue {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  capacity    String
+  setting     String
+  summary     String
+  description String
+  image       Json
+}
+
+model GalleryImage {
+  id       String @id @default(cuid())
+  src      String
+  alt      String
+  category String
+}
+
+model Setting {
+  key   String @id
+  value String
+}
