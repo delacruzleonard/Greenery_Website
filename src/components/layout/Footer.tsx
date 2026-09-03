@@ -137,6 +137,10 @@ export function Footer({ contact }: { contact: PublicContact }) {
 
         <p className="mt-12 text-[11px] tracking-[0.16em] uppercase text-ivory/45">
           © {new Date().getFullYear()} {site.legalName}. All rights reserved.
+          <span className="mx-2">·</span>
+          <Link href="/admin/login" className="text-ivory/30 transition-colors hover:text-ivory/60">
+            Staff
+          </Link>
         </p>
       </Container>
     </footer>

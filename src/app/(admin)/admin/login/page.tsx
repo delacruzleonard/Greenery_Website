@@ -8,8 +8,15 @@ import { Button } from "@/components/ui/Button";
 import { LeafShadow } from "@/components/ui/LeafShadow";
 import { staffEase } from "@/lib/motion";
 
-const field =
-  "mt-2 h-12 w-full border border-hairline bg-ivory px-3 text-sm text-ink transition-colors duration-200 focus:border-leaf";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const baseField =
+  "mt-2 h-12 w-full border bg-ivory px-3 text-sm text-ink transition-colors duration-200 focus:border-leaf";
+
+const shake = {
+  x: [0, -6, 6, -4, 4, -2, 2, 0],
+  transition: { duration: 0.4, ease: staffEase },
+};
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -18,31 +25,68 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [badFields, setBadFields] = useState<Set<"email" | "password">>(new Set());
+  const [shakeKey, setShakeKey] = useState(0);
   const configured = isSupabaseConfigured();
+
+  function showError(msg: string, fields: ("email" | "password")[]) {
+    setError(msg);
+    setBadFields(new Set(fields));
+    setShakeKey((k) => k + 1);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
+    setBadFields(new Set());
+
     if (!configured) {
-      setError("Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env");
+      showError("Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env", []);
       return;
     }
+
+    if (!email.trim() || !password) {
+      showError("Please fill in all fields.", [
+        ...(!email.trim() ? (["email"] as const) : []),
+        ...(!password ? (["password"] as const) : []),
+      ]);
+      return;
+    }
+
+    if (!EMAIL_RE.test(email)) {
+      showError("Please enter a valid email address.", ["email"]);
+      return;
+    }
+
+    if (password.length < 6) {
+      showError("Password must be at least 6 characters.", ["password"]);
+      return;
+    }
+
     setLoading(true);
     const supabase = createClient();
     const { error: signError } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
+
     if (signError) {
-      setError("Wrong email or password.");
+      showError("Invalid email or password.", ["email", "password"]);
       return;
     }
+
     router.replace("/admin");
     router.refresh();
+  }
+
+  function fieldClass(name: "email" | "password") {
+    return `${baseField} ${badFields.has(name) ? "border-red-500" : "border-hairline"}`;
   }
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ivory px-6">
       <LeafShadow className="right-[-80px] top-10 h-[480px] w-[400px]" />
-      <form
+      <motion.form
+        key={shakeKey}
+        animate={shakeKey > 0 && !reduce ? shake : {}}
         onSubmit={onSubmit}
         className="relative w-full max-w-md border border-hairline bg-paper p-10 shadow-[0_16px_40px_rgba(28,58,46,0.06)]"
       >
@@ -56,8 +100,8 @@ export default function AdminLoginPage() {
             required
             autoComplete="username"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className={field}
+            onChange={(e) => setEmail(e.target.value)}
+            className={fieldClass("email")}
           />
         </label>
         <label className="mt-4 block text-[11px] tracking-[0.16em] uppercase text-moss">
@@ -67,8 +111,8 @@ export default function AdminLoginPage() {
             required
             autoComplete="current-password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className={field}
+            onChange={(e) => setPassword(e.target.value)}
+            className={fieldClass("password")}
           />
         </label>
         <AnimatePresence>
@@ -90,7 +134,7 @@ export default function AdminLoginPage() {
             {loading ? "Signing in…" : "Sign in"}
           </Button>
         </div>
-      </form>
+      </motion.form>
     </div>
   );
 }
