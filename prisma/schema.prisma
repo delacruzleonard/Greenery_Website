@@ -69,11 +69,25 @@ model Venue {
   image       Json
 }
 
+model Experience {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  summary     String
+  description String
+  cta         String
+  href        String
+  image       Json
+  featured    Boolean @default(false)
+  sortOrder   Int     @default(0)
+}
+
 model GalleryImage {
-  id       String @id @default(cuid())
-  src      String
-  alt      String
-  category String
+  id        String @id @default(cuid())
+  src       String
+  alt       String
+  category  String
+  sortOrder Int    @default(0)
 }
 
 model Setting {

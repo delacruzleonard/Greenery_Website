@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { homeHeroImage } from "@/content/gallery";
 import { LeafShadow } from "@/components/ui/LeafShadow";
 import { kenBurns, stagger, fadeUp } from "@/lib/motion";
+import type { GalleryImage } from "@/lib/images";
 
-export function HomeHero() {
+export function HomeHero({ image }: { image: GalleryImage }) {
   const reduce = useReducedMotion();
 
   return (
@@ -49,8 +49,8 @@ export function HomeHero() {
           variants={reduce ? undefined : kenBurns}
         >
           <Image
-            src={homeHeroImage.src}
-            alt={homeHeroImage.alt}
+            src={image.src}
+            alt={image.alt}
             fill
             priority
             className="object-cover"

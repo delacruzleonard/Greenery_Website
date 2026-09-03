@@ -5,9 +5,20 @@ import type { Restaurant } from "@/content/dining";
 import { restaurants as fallbackRestaurants, getRestaurant as getFallbackRestaurant } from "@/content/dining";
 import type { Venue } from "@/content/venues";
 import { venues as fallbackVenues } from "@/content/venues";
-import { galleryItems as fallbackGallery, type GalleryItem } from "@/content/gallery";
+import {
+  aboutImage,
+  eventsTeaserImage,
+  galleryItems as fallbackGallery,
+  homeHeroImage,
+  type GalleryItem,
+} from "@/content/gallery";
+import type { Experience } from "@/content/experiences";
+import { experiences as fallbackExperiences } from "@/content/experiences";
 import { site } from "@/content/site";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+
+export const DEFAULT_ABOUT_HEADLINE = "A fifty-hectare American-inspired estate";
+export const DEFAULT_ABOUT_BODY = `The Greenery began in ${site.founded} as an events place. Over the years it grew into the hotel and resort guests know today: farmhouse villas, a mini railroad, infinity pools, a lighthouse and barn, and three international restaurants — still on the same land in Sabang, Baliwag.`;
 
 function asJson<T>(value: unknown, fallback: T): T {
   return (value as T) ?? fallback;
@@ -69,7 +80,7 @@ export async function getVenues(): Promise<Venue[]> {
 export async function getGalleryItems(): Promise<GalleryItem[]> {
   if (!isDatabaseConfigured()) return fallbackGallery;
   try {
-    const rows = await prisma.galleryImage.findMany();
+    const rows = await prisma.galleryImage.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
     if (!rows.length) return fallbackGallery;
     return rows.map((row) => ({
       src: row.src,
@@ -98,6 +109,16 @@ export async function getSettingsMap() {
     globe: site.contact.globe,
     sun: site.contact.sun,
     landline: site.contact.landline,
+    homeHeroSrc: homeHeroImage.src,
+    homeHeroAlt: homeHeroImage.alt,
+    stayHeroSrc: homeHeroImage.src,
+    stayHeroAlt: homeHeroImage.alt,
+    eventsTeaserSrc: eventsTeaserImage.src,
+    eventsTeaserAlt: eventsTeaserImage.alt,
+    aboutImageSrc: aboutImage.src,
+    aboutImageAlt: aboutImage.alt,
+    aboutHeadline: DEFAULT_ABOUT_HEADLINE,
+    aboutBody: DEFAULT_ABOUT_BODY,
   };
   if (!isDatabaseConfigured()) return defaults;
   try {
@@ -137,6 +158,64 @@ export async function getPublicContact(): Promise<PublicContact> {
     globeHref: toTelHref(settings.globe, site.contact.globeHref),
     sunHref: toTelHref(settings.sun, site.contact.sunHref),
     landlineHref: toTelHref(settings.landline, site.contact.landlineHref),
+  };
+}
+
+export async function getExperiences(): Promise<Experience[]> {
+  if (!isDatabaseConfigured()) return fallbackExperiences;
+  try {
+    const rows = await prisma.experience.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
+    if (!rows.length) return fallbackExperiences;
+    return rows.map(mapExperience);
+  } catch {
+    return fallbackExperiences;
+  }
+}
+
+export type SiteMedia = {
+  homeHero: GalleryImage;
+  stayHero: GalleryImage;
+  eventsTeaser: GalleryImage;
+  aboutImage: GalleryImage;
+};
+
+export async function getSiteMedia(): Promise<SiteMedia> {
+  const settings = await getSettingsMap();
+  return {
+    homeHero: { src: settings.homeHeroSrc, alt: settings.homeHeroAlt },
+    stayHero: { src: settings.stayHeroSrc, alt: settings.stayHeroAlt },
+    eventsTeaser: { src: settings.eventsTeaserSrc, alt: settings.eventsTeaserAlt },
+    aboutImage: { src: settings.aboutImageSrc, alt: settings.aboutImageAlt },
+  };
+}
+
+export async function getAbout() {
+  const settings = await getSettingsMap();
+  return {
+    headline: settings.aboutHeadline,
+    body: settings.aboutBody,
+  };
+}
+
+function mapExperience(row: {
+  slug: string;
+  name: string;
+  summary: string;
+  description: string;
+  cta: string;
+  href: string;
+  image: unknown;
+  featured: boolean;
+}): Experience {
+  return {
+    slug: row.slug,
+    name: row.name,
+    summary: row.summary,
+    description: row.description,
+    cta: row.cta,
+    href: row.href,
+    image: asJson<GalleryImage>(row.image, { src: "", alt: "" }),
+    featured: row.featured,
   };
 }
 

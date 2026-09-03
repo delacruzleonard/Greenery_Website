@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { eventOccasions } from "@/content/venues";
-import { getVenues } from "@/lib/cms";
-import { eventsTeaserImage } from "@/content/gallery";
+import { getVenues, getSiteMedia } from "@/lib/cms";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -16,14 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const venues = await getVenues();
+  const [venues, media] = await Promise.all([getVenues(), getSiteMedia()]);
   return (
     <>
       <PageHero
         eyebrow="Weddings & gatherings"
         title="Events"
         subtitle="Six theme-based venues on a 50-hectare estate — pavilion, lighthouse, country barn, clubhouse, private dining, and gardens."
-        image={eventsTeaserImage}
+        image={media.eventsTeaser}
         crumbs={[
           { href: "/", label: "Home" },
           { label: "Events" },

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { sharedStayAmenities } from "@/content/rooms";
-import { getRooms } from "@/lib/cms";
+import { getRooms, getSiteMedia } from "@/lib/cms";
 import { site } from "@/content/site";
-import { homeHeroImage } from "@/content/gallery";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { IconRow } from "@/components/ui/IconRow";
@@ -16,14 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default async function StayPage() {
-  const rooms = await getRooms();
+  const [rooms, media] = await Promise.all([getRooms(), getSiteMedia()]);
   return (
     <>
       <PageHero
         eyebrow="Accommodations"
         title="Stay"
         subtitle="All stays include breakfast, pool access, and resort entrance. Check-in 2:00 PM · Check-out 12:00 NN."
-        image={homeHeroImage}
+        image={media.stayHero}
         crumbs={[
           { href: "/", label: "Home" },
           { label: "Stay" },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { site } from "@/content/site";
-import { aboutImage } from "@/content/gallery";
+import { getAbout, getSiteMedia } from "@/lib/cms";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   description: "The story of The Greenery Hotel and Resort in Baliwag, Bulacan.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [media, about] = await Promise.all([getSiteMedia(), getAbout()]);
   return (
     <>
       <PageHero
@@ -27,18 +28,16 @@ export default function AboutPage() {
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <div className="relative aspect-[4/5] overflow-hidden">
             <Image
-              src={aboutImage.src}
-              alt={aboutImage.alt}
+              src={media.aboutImage.src}
+              alt={media.aboutImage.alt}
               fill
               className="object-cover"
               sizes="(min-width: 1024px) 50vw, 100vw"
             />
           </div>
           <div>
-            <h2 className="font-display text-4xl text-forest">A fifty-hectare American-inspired estate</h2>
-            <p className="mt-6 text-base leading-relaxed text-ink/75">
-              The Greenery began in {site.founded} as an events place. Over the years it grew into the hotel and resort guests know today: farmhouse villas, a mini railroad, infinity pools, a lighthouse and barn, and three international restaurants — still on the same land in Sabang, Baliwag.
-            </p>
+            <h2 className="font-display text-4xl text-forest">{about.headline}</h2>
+            <p className="mt-6 text-base leading-relaxed text-ink/75">{about.body}</p>
             <p className="mt-4 text-base leading-relaxed text-ink/75">
               It was founded by {site.founders.couple}, whose idea of hospitality was to let people step out of the city without leaving Luzon. Their daughter, {site.founders.president}, now serves as President.
             </p>

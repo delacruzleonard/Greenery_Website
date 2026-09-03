@@ -29,3 +29,14 @@ export async function PATCH(
   const row = await prisma.room.update({ where: { slug }, data });
   return NextResponse.json(row);
 }
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+  const { slug } = await params;
+  await prisma.room.delete({ where: { slug } });
+  return NextResponse.json({ ok: true });
+}

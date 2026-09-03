@@ -3,7 +3,7 @@ import { GalleryEditor } from "@/components/admin/GalleryEditor";
 
 export default async function AdminGalleryPage() {
   const items = isDatabaseConfigured()
-    ? await prisma.galleryImage.findMany().catch(() => [])
+    ? await prisma.galleryImage.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }).catch(() => [])
     : [];
 
   return (

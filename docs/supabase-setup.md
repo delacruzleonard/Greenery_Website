@@ -54,7 +54,7 @@ npx prisma db push
 npm run db:seed
 ```
 
-Check **Table Editor** in Supabase: you should see `Inquiry`, `Room`, `Restaurant`, `Venue`, `GalleryImage`, `Setting`.
+Check **Table Editor** in Supabase: you should see `Inquiry`, `Room`, `Restaurant`, `Venue`, `Experience`, `GalleryImage`, `Setting`.
 
 Then lock the tables so the public anon key cannot read them (the Next.js server still can):
 
@@ -63,6 +63,33 @@ npm run db:rls
 ```
 
 If that command cannot reach the database, paste [`prisma/rls.sql`](../prisma/rls.sql) into **Supabase → SQL Editor → Run**.
+
+## 7. Photo storage (staff uploads)
+
+Staff photos are stored in a public bucket so the guest site can load them.
+
+1. **Storage → New bucket**
+   - Name: `media`
+   - Public bucket: **on**
+2. **Storage → media → Policies** (or SQL Editor):
+
+```sql
+create policy "Public read media"
+on storage.objects for select
+using (bucket_id = 'media');
+
+create policy "Staff upload media"
+on storage.objects for insert
+to authenticated
+with check (bucket_id = 'media');
+
+create policy "Staff delete media"
+on storage.objects for delete
+to authenticated
+using (bucket_id = 'media');
+```
+
+JPEG, PNG, and WebP up to 5MB. Uploads use the logged-in staff session (not the service role).
 
 ## 8. Auth URLs (before a public deploy)
 

@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { signaturePlaces } from "@/content/experiences";
+import type { Experience } from "@/content/experiences";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FadeIn } from "@/components/ui/FadeIn";
 
-export function SignaturePlaces() {
+export function SignaturePlaces({ places }: { places: Experience[] }) {
   return (
     <section className="bg-sage/60 py-20 md:py-28">
       <Container>
@@ -15,7 +15,7 @@ export function SignaturePlaces() {
           subtitle="The landmarks guests come to walk, photograph, and celebrate among — a short analog to destination adventures, all inside the estate."
         />
         <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {signaturePlaces.map((place, index) => (
+          {places.map((place, index) => (
             <FadeIn key={place.slug} delay={index * 0.05}>
               <Link href="/experiences" className="group block">
                 <div className="relative aspect-square overflow-hidden">

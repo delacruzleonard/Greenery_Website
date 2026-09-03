@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { experiences } from "@/content/experiences";
+import { getExperiences } from "@/lib/cms";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -12,14 +12,16 @@ export const metadata: Metadata = {
     "Infinity pools, floating gazebo, lighthouse, gardens, lake activities, and more at The Greenery.",
 };
 
-export default function ExperiencesPage() {
+export default async function ExperiencesPage() {
+  const experiences = await getExperiences();
+  const hero = experiences[0]?.image;
   return (
     <>
       <PageHero
         eyebrow="Facilities"
         title="Experiences"
         subtitle="Walk the estate, swim the river-like infinity edge, or take the lake. Most of what guests come for is already on the grounds."
-        image={experiences[0].image}
+        image={hero}
         crumbs={[
           { href: "/", label: "Home" },
           { label: "Experiences" },

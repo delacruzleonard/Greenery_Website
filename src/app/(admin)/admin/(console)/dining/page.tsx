@@ -1,5 +1,5 @@
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
-import { SimpleEditor } from "@/components/admin/SimpleEditor";
+import { DiningEditor } from "@/components/admin/DiningEditor";
 
 export default async function AdminDiningPage() {
   const rows = isDatabaseConfigured()
@@ -10,11 +10,7 @@ export default async function AdminDiningPage() {
     <div>
       <p className="eyebrow">Content</p>
       <h1 className="mt-2 font-display text-4xl text-forest">Dining</h1>
-      <SimpleEditor
-        endpoint="/api/admin/restaurants"
-        items={JSON.parse(JSON.stringify(rows))}
-        fields={["name", "cuisine", "phone", "hours", "summary", "description"]}
-      />
+      <DiningEditor items={JSON.parse(JSON.stringify(rows))} />
     </div>
   );
 }

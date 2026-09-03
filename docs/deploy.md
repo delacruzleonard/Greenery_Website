@@ -32,9 +32,11 @@ Redeploy after saving env vars.
 1. Supabase **Authentication → URL configuration** → Site URL = `https://YOUR-PROJECT.vercel.app` (see [supabase-setup.md](./supabase-setup.md)).
 2. Confirm RLS was applied (`npm run db:rls` or SQL Editor).
 3. Create a staff user if you have not: **Authentication → Users → Add user**.
-4. Smoke test:
+4. Create a public Storage bucket named `media` with staff upload policies (see [supabase-setup.md](./supabase-setup.md)).
+5. Smoke test:
    - Live `/book` → submit an inquiry
    - Live `/admin/login` → inbox shows it
+   - `/admin/look` and `/admin/stays` can save photos after the bucket exists
    - `/robots.txt` disallows `/admin`
 
 Custom domain (`thegreenery.ph`) can wait until `*.vercel.app` is healthy.

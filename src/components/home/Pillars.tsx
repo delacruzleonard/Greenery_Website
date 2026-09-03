@@ -2,11 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Room } from "@/content/rooms";
 import type { Restaurant } from "@/content/dining";
-import { eventsTeaserImage } from "@/content/gallery";
 import { Container } from "@/components/ui/Container";
 import { FadeIn } from "@/components/ui/FadeIn";
 
-export function Pillars({ rooms, restaurants }: { rooms: Room[]; restaurants: Restaurant[] }) {
+export function Pillars({
+  rooms,
+  restaurants,
+  eventsImage,
+}: {
+  rooms: Room[];
+  restaurants: Restaurant[];
+  eventsImage: { src: string; alt: string };
+}) {
   const stayImage = rooms[1]?.images[0] ?? rooms[0]?.images[0];
   const dineImage = restaurants[0]?.images[0];
   const pillars = [
@@ -26,7 +33,7 @@ export function Pillars({ rooms, restaurants }: { rooms: Room[]; restaurants: Re
       title: "Gather",
       href: "/events",
       copy: "Weddings, team building, and themed venues across fifty hectares of lawn and water.",
-      image: eventsTeaserImage,
+      image: eventsImage,
     },
   ];
   return (

@@ -1,16 +1,16 @@
 import Image from "next/image";
-import { eventsTeaserImage } from "@/content/gallery";
+import type { GalleryImage } from "@/lib/images";
 import { eventOccasions } from "@/content/venues";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/ui/FadeIn";
 
-export function EventsTeaser() {
+export function EventsTeaser({ image }: { image: GalleryImage }) {
   return (
     <section className="relative min-h-[70vh] overflow-hidden">
       <Image
-        src={eventsTeaserImage.src}
-        alt={eventsTeaserImage.alt}
+        src={image.src}
+        alt={image.alt}
         fill
         className="object-cover"
         sizes="100vw"

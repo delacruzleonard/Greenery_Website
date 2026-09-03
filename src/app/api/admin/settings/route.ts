@@ -2,6 +2,24 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
+const SETTING_KEYS = [
+  "announcement",
+  "roomsEmail",
+  "globe",
+  "sun",
+  "landline",
+  "homeHeroSrc",
+  "homeHeroAlt",
+  "stayHeroSrc",
+  "stayHeroAlt",
+  "eventsTeaserSrc",
+  "eventsTeaserAlt",
+  "aboutImageSrc",
+  "aboutImageAlt",
+  "aboutHeadline",
+  "aboutBody",
+] as const;
+
 export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
@@ -13,8 +31,7 @@ export async function PATCH(request: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
   const body = (await request.json().catch(() => ({}))) as Record<string, string>;
-  const keys = ["announcement", "roomsEmail", "globe", "sun", "landline"];
-  for (const key of keys) {
+  for (const key of SETTING_KEYS) {
     if (body[key] !== undefined) {
       await prisma.setting.upsert({
         where: { key },

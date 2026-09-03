@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { AdminEmpty } from "@/components/admin/AdminEmpty";
+import { AdminToast } from "@/components/admin/AdminToast";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { PhotoStrip } from "@/components/admin/ImagePicker";
+import { staffItem, staffStagger } from "@/lib/motion";
+import type { GalleryImage } from "@/lib/images";
 
 type RoomRow = {
   slug: string;
@@ -12,6 +19,7 @@ type RoomRow = {
   summary: string;
   description: string;
   priceNote: string;
+  images: GalleryImage[];
 };
 
 const inputClass =
@@ -20,13 +28,18 @@ const areaClass =
   "mt-2 w-full border border-hairline bg-ivory px-3 py-2 text-sm text-ink transition-colors duration-200 focus:border-leaf";
 
 export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
+  const reduce = useReducedMotion();
   const [items, setItems] = useState(rooms);
   const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<RoomRow | null>(null);
+
+  function update(slug: string, patch: Partial<RoomRow>) {
+    setItems((current) => current.map((item) => (item.slug === slug ? { ...item, ...patch } : item)));
+  }
 
   async function save(room: RoomRow) {
     setSaving(room.slug);
-    setMessage("");
     const response = await fetch(`/api/admin/rooms/${room.slug}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -34,38 +47,85 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
     });
     const body = await response.json().catch(() => ({}));
     setSaving(null);
-    if (!response.ok) {
-      setMessage(body.error || "Could not save");
-      return;
-    }
-    setMessage(`Saved ${room.name}`);
+    setMessage(response.ok ? `Saved ${room.name}` : body.error || "Could not save");
   }
 
-  function update(slug: string, patch: Partial<RoomRow>) {
-    setItems((current) => current.map((item) => (item.slug === slug ? { ...item, ...patch } : item)));
+  async function addStay() {
+    const response = await fetch("/api/admin/rooms", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "New stay" }),
+    });
+    if (!response.ok) {
+      setMessage("Could not add stay");
+      return;
+    }
+    const row = await response.json();
+    setItems((current) => [...current, { ...row, images: row.images ?? [] }]);
+    setMessage("Added a stay — edit and save");
+  }
+
+  async function remove(room: RoomRow) {
+    const response = await fetch(`/api/admin/rooms/${room.slug}`, { method: "DELETE" });
+    setPendingDelete(null);
+    if (!response.ok) {
+      setMessage("Could not delete");
+      return;
+    }
+    setItems((current) => current.filter((item) => item.slug !== room.slug));
+    setMessage(`Removed ${room.name}`);
   }
 
   if (!items.length) {
     return (
-      <AdminEmpty>
-        Seed the database to edit rooms (<code className="text-leaf">npm run db:seed</code>).
-      </AdminEmpty>
+      <div>
+        <AdminEmpty>
+          Seed the database to edit rooms (<code className="text-leaf">npm run db:seed</code>).
+        </AdminEmpty>
+        <Button className="mt-4" type="button" onClick={addStay}>
+          Add stay
+        </Button>
+      </div>
     );
   }
 
   return (
-    <div className="mt-8 space-y-6">
-      {message ? <p className="text-sm text-leaf">{message}</p> : null}
+    <motion.div
+      className="mt-8 space-y-6"
+      initial="hidden"
+      animate="visible"
+      variants={reduce ? undefined : staffStagger}
+    >
+      <Button type="button" variant="outline" onClick={addStay}>
+        Add stay
+      </Button>
       {items.map((room) => (
-        <form
+        <motion.form
           key={room.slug}
+          variants={reduce ? undefined : staffItem}
           className="border border-hairline bg-paper p-6 transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(28,58,46,0.05)]"
           onSubmit={(event) => {
             event.preventDefault();
             save(room);
           }}
         >
-          <h2 className="font-display text-2xl text-forest">{room.slug}</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-display text-2xl text-forest">{room.name || room.slug}</h2>
+            <Link
+              href={`/stay/${room.slug}`}
+              target="_blank"
+              className="text-[11px] uppercase tracking-widest text-brass hover:text-leaf"
+            >
+              View on site
+            </Link>
+          </div>
+          <div className="mt-5">
+            <PhotoStrip
+              images={Array.isArray(room.images) ? room.images : []}
+              folder={`rooms/${room.slug}`}
+              onChange={(images) => update(room.slug, { images })}
+            />
+          </div>
           <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
             Name
             <input
@@ -109,13 +169,25 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
               onChange={(event) => update(room.slug, { description: event.target.value })}
             />
           </label>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap gap-3">
             <Button type="submit" disabled={saving === room.slug}>
               {saving === room.slug ? "Saving…" : "Save stay"}
             </Button>
+            <Button type="button" variant="ghost" onClick={() => setPendingDelete(room)}>
+              Delete
+            </Button>
           </div>
-        </form>
+        </motion.form>
       ))}
-    </div>
+      <AdminToast message={message} />
+      {pendingDelete ? (
+        <ConfirmDialog
+          title="Delete this stay?"
+          body={`“${pendingDelete.name}” will disappear from the guest site.`}
+          onConfirm={() => remove(pendingDelete)}
+          onCancel={() => setPendingDelete(null)}
+        />
+      ) : null}
+    </motion.div>
   );
 }

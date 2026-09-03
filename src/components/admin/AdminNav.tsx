@@ -13,7 +13,9 @@ const links = [
   { href: "/admin/stays", label: "Stays" },
   { href: "/admin/dining", label: "Dining" },
   { href: "/admin/events", label: "Events" },
+  { href: "/admin/experiences", label: "Experiences" },
   { href: "/admin/gallery", label: "Gallery" },
+  { href: "/admin/look", label: "Look" },
   { href: "/admin/settings", label: "Settings" },
 ] as const;
 
