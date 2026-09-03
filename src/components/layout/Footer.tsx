@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { site } from "@/content/site";
+import type { PublicContact } from "@/lib/cms";
 import { footerColumns } from "@/content/navigation";
 import { Container } from "@/components/ui/Container";
 import { LeafShadow } from "@/components/ui/LeafShadow";
@@ -26,7 +27,7 @@ function InstagramIcon() {
   );
 }
 
-export function Footer({ contact }: { contact: typeof site.contact }) {
+export function Footer({ contact }: { contact: PublicContact }) {
   const [subscribed, setSubscribed] = useState(false);
 
   return (
