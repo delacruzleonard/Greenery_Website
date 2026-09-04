@@ -43,6 +43,15 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
     setItems((current) => current.map((item) => (item.slug === slug ? { ...item, ...patch } : item)));
   }
 
+  async function persistImages(slug: string, images: GalleryImage[]) {
+    const response = await fetch(`/api/admin/rooms/${slug}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ images }),
+    });
+    setMessage(response.ok ? "Photos saved" : "Could not save photos");
+  }
+
   async function save(room: RoomRow) {
     setSaving(room.slug);
     const response = await fetch(`/api/admin/rooms/${room.slug}`, {
@@ -139,6 +148,7 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
               images={Array.isArray(room.images) ? room.images : []}
               folder={`rooms/${room.slug}`}
               onChange={(images) => update(room.slug, { images })}
+              onPersist={(images) => persistImages(room.slug, images)}
             />
           </div>
           <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">

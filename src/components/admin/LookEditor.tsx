@@ -23,6 +23,22 @@ export function LookEditor({ initial }: { initial: Record<string, string> }) {
     }));
   }
 
+  async function persistPhoto(
+    prefix: "homeHero" | "stayHero" | "eventsTeaser" | "aboutImage",
+    src: string,
+    alt: string,
+  ) {
+    const response = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        [`${prefix}Src`]: src,
+        [`${prefix}Alt`]: alt,
+      }),
+    });
+    setMessage(response.ok ? "Photos saved" : "Could not save photos");
+  }
+
   async function save() {
     setSaving(true);
     const response = await fetch("/api/admin/settings", {
@@ -76,7 +92,11 @@ export function LookEditor({ initial }: { initial: Record<string, string> }) {
                   alt: values[`${photo.key}Alt`] ?? "",
                 }}
                 folder={`look/${photo.key}`}
-                onChange={(image) => setPhoto(photo.key, image.src, image.alt)}
+                onChange={(image) => {
+                  const previous = values[`${photo.key}Src`] ?? "";
+                  setPhoto(photo.key, image.src, image.alt);
+                  if (image.src !== previous) void persistPhoto(photo.key, image.src, image.alt);
+                }}
               />
             </div>
           </div>

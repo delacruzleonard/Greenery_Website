@@ -36,6 +36,15 @@ export function ExperienceEditor({ items }: { items: ExperienceRow[] }) {
     setRows((current) => current.map((row) => (row.slug === slug ? { ...row, ...patch } : row)));
   }
 
+  async function persistImage(slug: string, image: GalleryImage) {
+    const response = await fetch("/api/admin/experiences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, image }),
+    });
+    setMessage(response.ok ? "Photos saved" : "Could not save photos");
+  }
+
   async function save(row: ExperienceRow) {
     setSaving(row.slug);
     const response = await fetch("/api/admin/experiences", {
@@ -128,7 +137,11 @@ export function ExperienceEditor({ items }: { items: ExperienceRow[] }) {
             <ImagePicker
               value={row.image ?? { src: "", alt: "" }}
               folder={`experiences/${row.slug}`}
-              onChange={(image) => update(row.slug, { image })}
+              onChange={(image) => {
+                const previous = row.image?.src ?? "";
+                update(row.slug, { image });
+                if (image.src !== previous) void persistImage(row.slug, image);
+              }}
             />
           </div>
           <label className="mt-3 block text-[11px] uppercase tracking-widest text-moss">

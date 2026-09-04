@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
@@ -49,18 +50,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: true });
   }
   if (!body.slug) return NextResponse.json({ error: "slug required" }, { status: 400 });
+  const data: Prisma.ExperienceUpdateInput = {};
+  if (body.name !== undefined) data.name = body.name;
+  if (body.summary !== undefined) data.summary = body.summary;
+  if (body.description !== undefined) data.description = body.description;
+  if (body.cta !== undefined) data.cta = body.cta;
+  if (body.href !== undefined) data.href = body.href;
+  if (body.featured !== undefined) data.featured = Boolean(body.featured);
+  if (body.image !== undefined) data.image = body.image;
+  if (body.sortOrder !== undefined) data.sortOrder = Number(body.sortOrder);
   const row = await prisma.experience.update({
     where: { slug: body.slug },
-    data: {
-      name: body.name,
-      summary: body.summary,
-      description: body.description,
-      cta: body.cta,
-      href: body.href,
-      featured: Boolean(body.featured),
-      ...(body.image !== undefined ? { image: body.image } : {}),
-      ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
-    },
+    data,
   });
   return NextResponse.json(row);
 }

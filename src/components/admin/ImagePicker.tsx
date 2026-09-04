@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { uploadMedia } from "@/lib/supabase/storage";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { staffEase } from "@/lib/motion";
 import type { GalleryImage } from "@/lib/images";
 
@@ -124,16 +125,48 @@ export function PhotoStrip({
   images,
   folder,
   onChange,
+  onPersist,
+  removeBody = "Remove this photo from the stay? The public page updates after it saves.",
 }: {
   images: GalleryImage[];
   folder: string;
   onChange: (next: GalleryImage[]) => void;
+  onPersist?: (next: GalleryImage[]) => void | Promise<void>;
+  removeBody?: string;
 }) {
   const reduce = useReducedMotion();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const addRef = useRef<HTMLInputElement>(null);
+  const replaceRef = useRef<HTMLInputElement>(null);
+  const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const replaceIndex = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [from, setFrom] = useState<number | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (persistTimer.current) clearTimeout(persistTimer.current);
+    },
+    [],
+  );
+
+  function commit(next: GalleryImage[], immediate: boolean) {
+    onChange(next);
+    if (!onPersist) return;
+    if (persistTimer.current) {
+      clearTimeout(persistTimer.current);
+      persistTimer.current = null;
+    }
+    if (immediate) {
+      void onPersist(next);
+      return;
+    }
+    persistTimer.current = setTimeout(() => {
+      persistTimer.current = null;
+      void onPersist(next);
+    }, 400);
+  }
 
   async function addFiles(files: FileList | File[]) {
     setBusy(true);
@@ -144,7 +177,24 @@ export function PhotoStrip({
         const src = await uploadMedia(file, folder);
         next.push({ src, alt: file.name.replace(/\.[^.]+$/, "") });
       }
-      onChange(next);
+      commit(next, true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
+    }
+    setBusy(false);
+  }
+
+  async function replaceFile(file?: File) {
+    const index = replaceIndex.current;
+    replaceIndex.current = null;
+    if (file == null || index == null || index < 0 || index >= images.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const src = await uploadMedia(file, folder);
+      const next = [...images];
+      next[index] = { src, alt: next[index].alt || file.name.replace(/\.[^.]+$/, "") };
+      commit(next, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     }
@@ -156,12 +206,20 @@ export function PhotoStrip({
     const next = [...images];
     const [item] = next.splice(index, 1);
     next.splice(target, 0, item);
-    onChange(next);
+    commit(next, false);
+  }
+
+  function confirmRemove() {
+    if (pendingRemove == null) return;
+    const next = images.filter((_, i) => i !== pendingRemove);
+    setPendingRemove(null);
+    commit(next, true);
   }
 
   return (
     <div>
       <p className="text-[11px] uppercase tracking-widest text-moss">Photos · first is the cover</p>
+      <p className="mt-1 text-sm text-ink/60">JPEG, PNG, or WebP under 5MB. Add, replace, or remove — the guest site updates as soon as it saves.</p>
       <div className="mt-3 flex flex-wrap gap-3">
         {images.map((image, index) => (
           <motion.div
@@ -176,46 +234,61 @@ export function PhotoStrip({
               move(from, index);
               setFrom(null);
             }}
-            className="w-28"
+            className="w-32"
           >
             <div className="relative aspect-[4/3] overflow-hidden border border-hairline bg-ivory">
               {image.src ? (
-                <Image src={image.src} alt={image.alt} fill className="object-cover" sizes="112px" />
+                <Image src={image.src} alt={image.alt} fill className="object-cover" sizes="128px" />
               ) : null}
               {index === 0 ? (
                 <span className="absolute left-1 top-1 bg-brass px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-ivory">
                   Cover
                 </span>
               ) : null}
+              {busy ? (
+                <div className="absolute inset-0 bg-ivory/50" />
+              ) : null}
             </div>
-            <div className="mt-1 flex justify-between text-[10px] uppercase tracking-widest text-moss">
-              <button type="button" onClick={() => move(index, index - 1)} disabled={index === 0}>
+            <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] uppercase tracking-widest text-moss">
+              <button type="button" className="text-left hover:text-leaf" onClick={() => move(index, index - 1)} disabled={index === 0}>
                 Left
-              </button>
-              <button type="button" onClick={() => onChange(images.filter((_, i) => i !== index))}>
-                Remove
               </button>
               <button
                 type="button"
+                className="text-right hover:text-leaf"
                 onClick={() => move(index, index + 1)}
                 disabled={index === images.length - 1}
               >
                 Right
+              </button>
+              <button
+                type="button"
+                className="text-left hover:text-leaf"
+                disabled={busy}
+                onClick={() => {
+                  replaceIndex.current = index;
+                  replaceRef.current?.click();
+                }}
+              >
+                Replace
+              </button>
+              <button type="button" className="text-right hover:text-leaf" onClick={() => setPendingRemove(index)}>
+                Remove
               </button>
             </div>
           </motion.div>
         ))}
         <button
           type="button"
-          className="flex aspect-[4/3] w-28 items-center justify-center border border-dashed border-hairline text-[11px] uppercase tracking-widest text-moss hover:border-leaf hover:text-leaf"
-          onClick={() => inputRef.current?.click()}
+          className="flex min-h-[7.5rem] w-36 flex-col items-center justify-center border border-dashed border-hairline px-3 text-center text-[11px] uppercase tracking-widest text-moss hover:border-leaf hover:text-leaf"
+          onClick={() => addRef.current?.click()}
           disabled={busy}
         >
-          {busy ? "…" : "Add"}
+          {busy ? "Uploading…" : "Add photos"}
         </button>
       </div>
       <input
-        ref={inputRef}
+        ref={addRef}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
@@ -225,7 +298,26 @@ export function PhotoStrip({
           event.target.value = "";
         }}
       />
+      <input
+        ref={replaceRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(event) => {
+          replaceFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
       {error ? <p className="mt-2 text-sm text-red-800">{error}</p> : null}
+      {pendingRemove != null ? (
+        <ConfirmDialog
+          title="Remove this photo?"
+          body={removeBody}
+          confirmLabel="Remove"
+          onConfirm={confirmRemove}
+          onCancel={() => setPendingRemove(null)}
+        />
+      ) : null}
     </div>
   );
 }

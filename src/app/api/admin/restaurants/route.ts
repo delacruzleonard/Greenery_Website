@@ -1,10 +1,10 @@
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { uniqueSlug } from "@/lib/slug";
 import { toTelHref } from "@/lib/cms";
 import { site } from "@/content/site";
-import { unsplash } from "@/lib/images";
 
 export async function GET() {
   const auth = await requireAdmin();
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       phone: "",
       phoneHref: "",
       hours: "",
-      images: [{ src: unsplash("photo-1414235077428-338989a2e8c0"), alt: name }],
+      images: [],
     },
   });
   return NextResponse.json(row, { status: 201 });
@@ -42,19 +42,21 @@ export async function PATCH(request: Request) {
   if (auth.error) return auth.error;
   const body = await request.json().catch(() => ({}));
   if (!body.slug) return NextResponse.json({ error: "slug required" }, { status: 400 });
-  const phone = body.phone !== undefined ? String(body.phone) : undefined;
+  const data: Prisma.RestaurantUpdateInput = {};
+  if (body.name !== undefined) data.name = body.name;
+  if (body.cuisine !== undefined) data.cuisine = body.cuisine;
+  if (body.hours !== undefined) data.hours = body.hours;
+  if (body.summary !== undefined) data.summary = body.summary;
+  if (body.description !== undefined) data.description = body.description;
+  if (body.images !== undefined) data.images = body.images;
+  if (body.phone !== undefined) {
+    const phone = String(body.phone);
+    data.phone = phone;
+    data.phoneHref = toTelHref(phone, site.contact.globeHref);
+  }
   const row = await prisma.restaurant.update({
     where: { slug: body.slug },
-    data: {
-      name: body.name,
-      cuisine: body.cuisine,
-      phone,
-      hours: body.hours,
-      summary: body.summary,
-      description: body.description,
-      ...(body.images !== undefined ? { images: body.images } : {}),
-      ...(phone !== undefined ? { phoneHref: toTelHref(phone, site.contact.globeHref) } : {}),
-    },
+    data,
   });
   return NextResponse.json(row);
 }

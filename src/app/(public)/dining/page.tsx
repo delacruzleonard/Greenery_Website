@@ -33,14 +33,16 @@ export default async function DiningPage() {
               <article
                 className={`grid items-center gap-10 md:grid-cols-2 ${index % 2 === 1 ? "md:[&>div:first-child]:order-2" : ""}`}
               >
-                <Link href={`/dining/${restaurant.slug}`} className="group relative block aspect-[5/4] overflow-hidden">
-                  <Image
-                    src={restaurant.images[0].src}
-                    alt={restaurant.images[0].alt}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                  />
+                <Link href={`/dining/${restaurant.slug}`} className="group relative block aspect-[5/4] overflow-hidden bg-ivory">
+                  {restaurant.images[0]?.src ? (
+                    <Image
+                      src={restaurant.images[0].src}
+                      alt={restaurant.images[0].alt}
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                    />
+                  ) : null}
                 </Link>
                 <div>
                   <p className="eyebrow">{restaurant.cuisine}</p>

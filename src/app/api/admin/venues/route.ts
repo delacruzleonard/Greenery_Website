@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
@@ -36,16 +37,16 @@ export async function PATCH(request: Request) {
   if (auth.error) return auth.error;
   const body = await request.json().catch(() => ({}));
   if (!body.slug) return NextResponse.json({ error: "slug required" }, { status: 400 });
+  const data: Prisma.VenueUpdateInput = {};
+  if (body.name !== undefined) data.name = body.name;
+  if (body.capacity !== undefined) data.capacity = body.capacity;
+  if (body.setting !== undefined) data.setting = body.setting;
+  if (body.summary !== undefined) data.summary = body.summary;
+  if (body.description !== undefined) data.description = body.description;
+  if (body.image !== undefined) data.image = body.image;
   const row = await prisma.venue.update({
     where: { slug: body.slug },
-    data: {
-      name: body.name,
-      capacity: body.capacity,
-      setting: body.setting,
-      summary: body.summary,
-      description: body.description,
-      ...(body.image !== undefined ? { image: body.image } : {}),
-    },
+    data,
   });
   return NextResponse.json(row);
 }

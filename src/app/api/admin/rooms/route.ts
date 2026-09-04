@@ -3,7 +3,6 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { uniqueSlug } from "@/lib/slug";
 import { sharedStayAmenities } from "@/content/rooms";
-import { unsplash } from "@/lib/images";
 
 export async function GET() {
   const auth = await requireAdmin();
@@ -33,7 +32,7 @@ export async function POST(request: Request) {
       description: "",
       features: [],
       amenities: sharedStayAmenities,
-      images: [{ src: unsplash("photo-1611892440504-42a792e24d32"), alt: name }],
+      images: [],
       rates: [],
       availabilityNote: "",
     },

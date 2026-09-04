@@ -35,6 +35,15 @@ export function DiningEditor({ items }: { items: DiningRow[] }) {
     setRows((current) => current.map((row) => (row.slug === slug ? { ...row, ...patch } : row)));
   }
 
+  async function persistImages(slug: string, images: GalleryImage[]) {
+    const response = await fetch("/api/admin/restaurants", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, images }),
+    });
+    setMessage(response.ok ? "Photos saved" : "Could not save photos");
+  }
+
   async function save(row: DiningRow) {
     setSaving(row.slug);
     const response = await fetch("/api/admin/restaurants", {
@@ -106,6 +115,8 @@ export function DiningEditor({ items }: { items: DiningRow[] }) {
               images={Array.isArray(row.images) ? row.images : []}
               folder={`dining/${row.slug}`}
               onChange={(images) => update(row.slug, { images })}
+              onPersist={(images) => persistImages(row.slug, images)}
+              removeBody="Remove this photo from the restaurant? The public page updates after it saves."
             />
           </div>
           {["name", "cuisine", "phone", "hours"].map((field) => (

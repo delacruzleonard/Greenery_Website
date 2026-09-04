@@ -16,6 +16,14 @@ export function RoomGallery({ images }: { images: GalleryImage[] }) {
     setOpen(true);
   }
 
+  if (!hero?.src) {
+    return (
+      <div className="flex min-h-[240px] items-center justify-center border border-dashed border-hairline bg-ivory text-sm text-ink/50">
+        Photos coming soon
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="grid gap-2 md:grid-cols-2 md:grid-rows-2 md:h-[560px]">
