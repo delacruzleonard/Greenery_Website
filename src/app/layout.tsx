@@ -16,8 +16,12 @@ const sans = Outfit({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+function siteOrigin() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(siteOrigin()),
   title: {
     default: `${site.name} | Hotel & Resort in Baliwag, Bulacan`,
     template: `%s | ${site.name}`,
@@ -33,7 +37,10 @@ export const metadata: Metadata = {
     images: [{ url: "/images/logo.png", alt: site.name }],
   },
   icons: {
-    icon: "/images/logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/logo.png", type: "image/png" },
+    ],
     apple: "/images/logo.png",
   },
 };
@@ -46,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     name: site.legalName,
     description: site.description,
     url: site.url,
-    logo: `${site.url}/images/logo.png`,
+    logo: `${siteOrigin()}/images/logo.png`,
     telephone: contact.globeHref.replace("tel:", ""),
     email: contact.roomsEmail,
     founder: site.founders.couple,
