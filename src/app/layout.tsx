@@ -30,6 +30,11 @@ export const metadata: Metadata = {
     siteName: site.name,
     locale: "en_PH",
     type: "website",
+    images: [{ url: "/images/logo.png", alt: site.name }],
+  },
+  icons: {
+    icon: "/images/logo.png",
+    apple: "/images/logo.png",
   },
 };
 
@@ -41,6 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     name: site.legalName,
     description: site.description,
     url: site.url,
+    logo: `${site.url}/images/logo.png`,
     telephone: contact.globeHref.replace("tel:", ""),
     email: contact.roomsEmail,
     founder: site.founders.couple,

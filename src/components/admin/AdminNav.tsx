@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/cn";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { AdminLogout } from "@/components/admin/AdminLogout";
 
 const links = [
@@ -96,7 +97,9 @@ export function AdminNav({ children }: { children: React.ReactNode }) {
         )}
       />
       <aside className="hidden w-56 shrink-0 flex-col border-r border-hairline bg-paper px-5 py-8 md:flex">
-        <p className="font-display text-xl tracking-[0.12em] text-forest">THE GREENERY</p>
+        <Link href="/" className="block w-fit" aria-label="The Greenery home">
+          <BrandLogo className="h-14" />
+        </Link>
         <p className="mt-1 text-[10px] tracking-[0.22em] uppercase text-moss">Staff</p>
         <nav className="mt-10 flex flex-col gap-1">
           {links.map((link) => (

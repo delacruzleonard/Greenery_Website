@@ -7,6 +7,7 @@ import type { PublicContact } from "@/lib/cms";
 import { footerColumns } from "@/content/navigation";
 import { Container } from "@/components/ui/Container";
 import { LeafShadow } from "@/components/ui/LeafShadow";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/Button";
 
 function FacebookIcon() {
@@ -36,8 +37,10 @@ export function Footer({ contact }: { contact: PublicContact }) {
       <Container className="relative py-20">
         <div className="flex flex-col gap-10 border-b border-ivory/15 pb-14 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-display text-3xl tracking-[0.16em]">THE GREENERY</p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ivory/70">
+            <div className="inline-flex rounded-sm bg-paper p-2">
+              <BrandLogo blend={false} className="h-20 w-auto" />
+            </div>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ivory/70">
               {site.tagline}. {site.address.short}.
             </p>
           </div>

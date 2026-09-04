@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { leftNav, mobileNav, rightNav } from "@/content/navigation";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
@@ -62,8 +63,8 @@ export function Header() {
     >
       <div
         className={cn(
-          "relative mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 transition-[height] duration-300 md:h-16 md:px-6 xl:grid xl:h-[84px] xl:grid-cols-[1fr_auto_1fr] xl:items-center",
-          scrolled && "xl:h-[68px]",
+          "relative mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 transition-[height] duration-300 md:h-[4.5rem] md:px-6 xl:grid xl:h-[88px] xl:grid-cols-[1fr_auto_1fr] xl:items-center",
+          scrolled && "xl:h-[72px]",
         )}
       >
         <nav className="hidden items-center gap-7 xl:flex" aria-label="Primary left">
@@ -74,15 +75,10 @@ export function Header() {
 
         <Link
           href="/"
-          className="min-w-0 shrink xl:justify-self-center"
+          className="flex min-w-0 shrink items-center xl:justify-self-center"
           aria-label="The Greenery home"
         >
-          <span className="block font-display text-[1.15rem] tracking-[0.12em] text-forest sm:text-xl sm:tracking-[0.18em] md:text-2xl">
-            THE GREENERY
-          </span>
-          <span className="hidden text-[9px] tracking-[0.32em] uppercase text-moss xl:block text-center">
-            Hotel & Resort · Baliwag
-          </span>
+          <BrandLogo priority className="h-12 md:h-14 xl:h-16" />
         </Link>
 
         <div className="flex items-center justify-end gap-3 md:gap-6">
@@ -114,14 +110,14 @@ export function Header() {
           id="mobile-menu"
           className="fixed inset-0 z-[60] flex flex-col bg-ivory xl:hidden"
         >
-          <div className="flex h-14 items-center justify-between gap-3 px-4 md:h-16 md:px-6">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 md:h-[4.5rem] md:px-6">
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="min-w-0 font-display text-[1.15rem] tracking-[0.12em] text-forest sm:text-xl sm:tracking-[0.18em]"
+              className="flex min-w-0 items-center"
               aria-label="The Greenery home"
             >
-              THE GREENERY
+              <BrandLogo className="h-12" />
             </Link>
             <button
               type="button"
