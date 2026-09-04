@@ -31,7 +31,7 @@ export function InquiryStrip({ rooms }: { rooms: RoomChoice[] }) {
       <Container>
         <form
           onSubmit={onSubmit}
-          className="border border-hairline bg-paper px-6 py-8 md:px-10 md:py-10"
+          className="border border-hairline bg-paper px-4 py-6 sm:px-6 md:px-10 md:py-10"
         >
           <p className="eyebrow text-center">Request a stay</p>
           <h2 className="mt-3 text-center font-display text-3xl text-forest md:text-4xl">

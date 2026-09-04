@@ -24,7 +24,7 @@ export function PageHero({
         {crumbs ? <div className="mb-8"><Breadcrumbs items={crumbs} /></div> : null}
         <div className="mx-auto max-w-3xl text-center">
           {eyebrow ? <p className="eyebrow mb-5">{eyebrow}</p> : null}
-          <h1 className="font-display text-5xl leading-[1.08] text-forest md:text-6xl lg:text-7xl">
+          <h1 className="font-display text-4xl leading-[1.08] text-forest sm:text-5xl md:text-6xl lg:text-7xl">
             {title}
           </h1>
           {subtitle ? (

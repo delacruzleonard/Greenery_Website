@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { leftNav, mobileNav, rightNav } from "@/content/navigation";
@@ -19,6 +20,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
 }
 
 export function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -28,6 +30,19 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -47,8 +62,8 @@ export function Header() {
     >
       <div
         className={cn(
-          "relative mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-4 transition-[height] duration-300 md:px-6",
-          scrolled ? "h-[68px]" : "h-[84px]",
+          "relative mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 transition-[height] duration-300 md:h-16 md:px-6 xl:grid xl:h-[84px] xl:grid-cols-[1fr_auto_1fr] xl:items-center",
+          scrolled && "xl:h-[68px]",
         )}
       >
         <nav className="hidden items-center gap-7 xl:flex" aria-label="Primary left">
@@ -59,10 +74,10 @@ export function Header() {
 
         <Link
           href="/"
-          className="justify-self-start xl:justify-self-center"
+          className="min-w-0 shrink xl:justify-self-center"
           aria-label="The Greenery home"
         >
-          <span className="block font-display text-xl tracking-[0.18em] text-forest md:text-2xl">
+          <span className="block font-display text-[1.15rem] tracking-[0.12em] text-forest sm:text-xl sm:tracking-[0.18em] md:text-2xl">
             THE GREENERY
           </span>
           <span className="hidden text-[9px] tracking-[0.32em] uppercase text-moss xl:block text-center">
@@ -70,7 +85,7 @@ export function Header() {
           </span>
         </Link>
 
-        <div className="flex items-center justify-end gap-6">
+        <div className="flex items-center justify-end gap-3 md:gap-6">
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Primary right">
             {rightNav.map((item) => (
               <NavLink key={item.href} {...item} />
@@ -83,20 +98,45 @@ export function Header() {
           </div>
           <button
             type="button"
-            className="xl:hidden text-forest"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-forest xl:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
           >
-            {open ? <X strokeWidth={1.25} /> : <Menu strokeWidth={1.25} />}
+            {open ? <X className="h-6 w-6" strokeWidth={1.75} /> : <Menu className="h-6 w-6" strokeWidth={1.75} />}
           </button>
         </div>
       </div>
 
       {open ? (
-        <div className="absolute left-0 right-0 top-full z-40 h-[100dvh] bg-ivory xl:hidden">
-          <nav className="flex h-[calc(100dvh-84px)] flex-col px-8 pt-10" aria-label="Mobile">
-            <ul className="flex flex-col gap-6">
+        <div
+          id="mobile-menu"
+          className="fixed inset-0 z-[60] flex flex-col bg-ivory xl:hidden"
+        >
+          <div className="flex h-14 items-center justify-between gap-3 px-4 md:h-16 md:px-6">
+            <Link
+              href="/"
+              onClick={() => setOpen(false)}
+              className="min-w-0 font-display text-[1.15rem] tracking-[0.12em] text-forest sm:text-xl sm:tracking-[0.18em]"
+              aria-label="The Greenery home"
+            >
+              THE GREENERY
+            </Link>
+            <button
+              type="button"
+              className="flex h-11 w-11 shrink-0 items-center justify-center text-forest"
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+            >
+              <X className="h-6 w-6" strokeWidth={1.75} />
+            </button>
+          </div>
+          <nav
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
+            aria-label="Mobile"
+          >
+            <ul className="flex flex-col gap-5">
               {mobileNav
                 .filter((item) => item.href !== "/book")
                 .map((item) => (
@@ -111,8 +151,8 @@ export function Header() {
                   </li>
                 ))}
             </ul>
-            <div className="mt-auto pb-12">
-              <Button href="/book" className="w-full" onClick={() => setOpen(false)}>
+            <div className="mt-auto pt-10">
+              <Button href="/book" className="w-full min-h-12" onClick={() => setOpen(false)}>
                 Book Your Stay
               </Button>
             </div>

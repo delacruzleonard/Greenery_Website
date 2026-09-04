@@ -27,7 +27,7 @@ export function EventsTeaser({ image }: { image: GalleryImage }) {
             anniversaries, and corporate days. We confirm dates and rates after you inquire. No walk-ins
             or payments online.
           </p>
-          <p className="mt-4 text-sm text-ivory/70">{eventOccasions.join(" · ")}</p>
+          <p className="mt-4 text-sm leading-relaxed text-ivory/70">{eventOccasions.join(" · ")}</p>
           <div className="mt-8">
             <Button href="/events" variant="brass">
               Plan your event
