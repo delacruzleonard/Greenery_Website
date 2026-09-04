@@ -9,7 +9,8 @@ import { AdminToast } from "@/components/admin/AdminToast";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { PhotoStrip } from "@/components/admin/ImagePicker";
 import { staffItem, staffStagger } from "@/lib/motion";
-import type { GalleryImage } from "@/lib/images";
+import { sharedStayAmenities } from "@/content/rooms";
+import type { Amenity, GalleryImage } from "@/lib/images";
 
 type RoomRow = {
   slug: string;
@@ -20,6 +21,10 @@ type RoomRow = {
   description: string;
   priceNote: string;
   images: GalleryImage[];
+  features: string[];
+  amenities: Amenity[];
+  rates: { label: string; amount: string }[];
+  availabilityNote: string;
 };
 
 const inputClass =
@@ -61,7 +66,17 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
       return;
     }
     const row = await response.json();
-    setItems((current) => [...current, { ...row, images: row.images ?? [] }]);
+    setItems((current) => [
+      ...current,
+      {
+        ...row,
+        images: row.images ?? [],
+        features: row.features ?? [],
+        amenities: row.amenities ?? sharedStayAmenities,
+        rates: row.rates ?? [],
+        availabilityNote: row.availabilityNote ?? "",
+      },
+    ]);
     setMessage("Added a stay — edit and save");
   }
 
@@ -167,6 +182,92 @@ export function RoomEditor({ rooms }: { rooms: RoomRow[] }) {
               rows={5}
               value={room.description}
               onChange={(event) => update(room.slug, { description: event.target.value })}
+            />
+          </label>
+          <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
+            Features (one per line)
+            <textarea
+              className={areaClass}
+              rows={4}
+              value={(room.features ?? []).join("\n")}
+              onChange={(event) =>
+                update(room.slug, {
+                  features: event.target.value.split("\n").map((line) => line.trim()).filter(Boolean),
+                })
+              }
+            />
+          </label>
+          <p className="mt-4 text-[11px] uppercase tracking-widest text-moss">Amenities</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            {sharedStayAmenities.map((item) => {
+              const on = (room.amenities ?? []).some((a) => a.label === item.label);
+              return (
+                <label key={item.label} className="flex items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={(event) => {
+                      const current = room.amenities ?? [];
+                      update(room.slug, {
+                        amenities: event.target.checked
+                          ? [...current, item]
+                          : current.filter((a) => a.label !== item.label),
+                      });
+                    }}
+                  />
+                  {item.label}
+                </label>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-[11px] uppercase tracking-widest text-moss">Indicative rates</p>
+          {(room.rates ?? []).map((rate, index) => (
+            <div key={index} className="mt-2 grid grid-cols-[1fr_1fr_auto] gap-2">
+              <input
+                className={inputClass}
+                placeholder="Label"
+                value={rate.label}
+                onChange={(event) => {
+                  const rates = [...(room.rates ?? [])];
+                  rates[index] = { ...rates[index], label: event.target.value };
+                  update(room.slug, { rates });
+                }}
+              />
+              <input
+                className={inputClass}
+                placeholder="Amount"
+                value={rate.amount}
+                onChange={(event) => {
+                  const rates = [...(room.rates ?? [])];
+                  rates[index] = { ...rates[index], amount: event.target.value };
+                  update(room.slug, { rates });
+                }}
+              />
+              <button
+                type="button"
+                className="mt-2 text-[11px] uppercase tracking-widest text-moss"
+                onClick={() => update(room.slug, { rates: (room.rates ?? []).filter((_, i) => i !== index) })}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="ghost"
+            className="mt-2"
+            onClick={() => update(room.slug, { rates: [...(room.rates ?? []), { label: "", amount: "" }] })}
+          >
+            Add rate row
+          </Button>
+          <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
+            Availability note (optional)
+            <textarea
+              className={areaClass}
+              rows={2}
+              placeholder="e.g. Family villa held Dec 20–24 — inquire for other dates"
+              value={room.availabilityNote ?? ""}
+              onChange={(event) => update(room.slug, { availabilityNote: event.target.value })}
             />
           </label>
           <div className="mt-5 flex flex-wrap gap-3">

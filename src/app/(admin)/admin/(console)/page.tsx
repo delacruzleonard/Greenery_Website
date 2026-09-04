@@ -44,6 +44,7 @@ export default async function AdminHomePage() {
       ) : (
         <p className="mt-3 max-w-xl text-sm text-ink/60">
           New requests land in Inquiries. Confirm by email or phone — there is no payment step.
+          Replace Unsplash photos in Look, Stays, Dining, Events, Experiences, and Gallery before you share the public URL widely.
         </p>
       )}
       <AdminKpis cards={cards} />

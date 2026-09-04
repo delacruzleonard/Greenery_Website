@@ -35,6 +35,7 @@ export async function POST(request: Request) {
       amenities: sharedStayAmenities,
       images: [{ src: unsplash("photo-1611892440504-42a792e24d32"), alt: name }],
       rates: [],
+      availabilityNote: "",
     },
   });
   return NextResponse.json(row, { status: 201 });

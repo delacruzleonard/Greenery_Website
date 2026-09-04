@@ -40,10 +40,12 @@ export function InquiryForm({
   compact = false,
   rooms,
   roomsEmail,
+  ratesDisclaimer = site.ratesDisclaimer,
 }: {
   compact?: boolean;
   rooms: RoomChoice[];
   roomsEmail: string;
+  ratesDisclaimer?: string;
 }) {
   const params = useSearchParams();
   const fallbackSlug = rooms[0]?.slug ?? "";
@@ -315,7 +317,7 @@ export function InquiryForm({
       <div className={cn("flex flex-wrap items-center gap-4", compact ? "mt-10" : "")}>
         {error ? <p className="w-full text-sm text-red-800">{error}</p> : null}
         <Button type="submit">{submitting ? "Sending…" : "Submit inquiry"}</Button>
-        <p className="max-w-sm text-xs leading-relaxed text-ink/55">{site.ratesDisclaimer}</p>
+        <p className="max-w-sm text-xs leading-relaxed text-ink/55">{ratesDisclaimer}</p>
       </div>
     </form>
   );

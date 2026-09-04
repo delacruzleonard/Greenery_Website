@@ -10,6 +10,7 @@ import {
 } from "../src/content/gallery";
 import { experiences } from "../src/content/experiences";
 import { site } from "../src/content/site";
+import { brand } from "../src/content/brand";
 
 const prisma = new PrismaClient();
 
@@ -33,6 +34,7 @@ async function main() {
         amenities: room.amenities,
         images: room.images,
         rates: room.rates,
+        availabilityNote: room.availabilityNote,
       },
     });
   }
@@ -117,16 +119,42 @@ async function main() {
     { key: "eventsTeaserAlt", value: eventsTeaserImage.alt },
     { key: "aboutImageSrc", value: aboutImage.src },
     { key: "aboutImageAlt", value: aboutImage.alt },
-    { key: "aboutHeadline", value: "A fifty-hectare American-inspired estate" },
-    {
-      key: "aboutBody",
-      value: `The Greenery began in ${site.founded} as an events place. Over the years it grew into the hotel and resort guests know today: farmhouse villas, a mini railroad, infinity pools, a lighthouse and barn, and three international restaurants — still on the same land in Sabang, Baliwag.`,
-    },
+    { key: "aboutHeadline", value: brand.aboutHeadline },
+    { key: "aboutBody", value: brand.aboutBody },
+    { key: "aboutGrounds", value: brand.aboutGrounds },
+    { key: "aboutStays", value: brand.aboutStays },
+    { key: "aboutDining", value: brand.aboutDining },
+    { key: "aboutFounders", value: brand.aboutFounders },
+    { key: "aboutStewardship", value: brand.aboutStewardship },
+    { key: "aboutClose", value: brand.aboutClose },
+    { key: "houseRules", value: brand.houseRules },
+    { key: "gettingHereCar", value: brand.gettingHereCar },
+    { key: "gettingHereTransit", value: brand.gettingHereTransit },
+    { key: "ratesDisclaimer", value: site.ratesDisclaimer },
+    { key: "checkIn", value: site.checkIn },
+    { key: "checkOut", value: site.checkOut },
+    { key: "introTitle", value: brand.introTitle },
+    { key: "introSubtitle", value: brand.introSubtitle },
   ];
+  const refreshCopy = new Set([
+    "aboutHeadline",
+    "aboutBody",
+    "aboutGrounds",
+    "aboutStays",
+    "aboutDining",
+    "aboutFounders",
+    "aboutStewardship",
+    "aboutClose",
+    "houseRules",
+    "gettingHereCar",
+    "gettingHereTransit",
+    "introTitle",
+    "introSubtitle",
+  ]);
   for (const setting of settings) {
     await prisma.setting.upsert({
       where: { key: setting.key },
-      update: {},
+      update: refreshCopy.has(setting.key) ? { value: setting.value } : {},
       create: setting,
     });
   }

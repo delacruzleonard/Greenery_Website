@@ -25,7 +25,10 @@ export async function PATCH(
   if (body.fromPrice !== undefined) data.fromPrice = Number(body.fromPrice);
   if (body.maxGuests !== undefined) data.maxGuests = Number(body.maxGuests);
   if (body.features !== undefined) data.features = body.features;
+  if (body.amenities !== undefined) data.amenities = body.amenities;
+  if (body.rates !== undefined) data.rates = body.rates;
   if (body.images !== undefined) data.images = body.images;
+  if (body.availabilityNote !== undefined) data.availabilityNote = String(body.availabilityNote);
   const row = await prisma.room.update({ where: { slug }, data });
   return NextResponse.json(row);
 }

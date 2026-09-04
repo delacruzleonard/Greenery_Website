@@ -41,6 +41,7 @@ model Room {
   amenities   Json
   images      Json
   rates       Json
+  availabilityNote String @default("")
 }
 
 model Restaurant {

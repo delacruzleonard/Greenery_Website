@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
+import { getSettingsMap } from "@/lib/cms";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
   description: "How to reach The Greenery in Sabang, Baliwag, Bulacan — about 1.5 hours from Metro Manila.",
 };
 
-export default function GettingHerePage() {
+export default async function GettingHerePage() {
+  const settings = await getSettingsMap();
+  const car = settings.gettingHereCar.split("\n").map((line) => line.trim()).filter(Boolean);
+
   return (
     <>
       <PageHero
@@ -26,18 +30,12 @@ export default function GettingHerePage() {
           <div>
             <h2 className="font-display text-3xl text-forest">By car</h2>
             <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink/75">
-              <li>Take NLEX north from Metro Manila.</li>
-              <li>Exit toward Balagtas, then continue on the Plaridel Bypass Road.</li>
-              <li>Make your way to Brgy. Sabang and Rio Vista Subdivision.</li>
-              <li>Arrive at {site.address.line1}.</li>
+              {car.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
             </ol>
-            <p className="mt-4 text-sm text-ink/55">
-              Exact turns change with roadworks — use the map pin for live navigation.
-            </p>
             <h2 className="mt-12 font-display text-3xl text-forest">By public transport</h2>
-            <p className="mt-4 text-sm leading-relaxed text-ink/75">
-              Ride a Baliwag Transit bus bound for Baliuag. From the town proper, take a tricycle to Rio Vista Subdivision / The Greenery.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-ink/75">{settings.gettingHereTransit}</p>
             <p className="mt-8 text-sm text-forest">
               {site.address.line1}
               <br />

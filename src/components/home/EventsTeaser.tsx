@@ -20,10 +20,12 @@ export function EventsTeaser({ image }: { image: GalleryImage }) {
         <FadeIn className="max-w-xl text-ivory">
           <p className="eyebrow text-brass">Weddings & gatherings</p>
           <h2 className="mt-4 font-display text-4xl leading-tight md:text-6xl">
-            Say I do among the trees
+            Celebrate among the trees
           </h2>
           <p className="mt-5 text-base leading-relaxed text-ivory/85">
-            Six themed venues — from a 300-guest pavilion to a country barn and a floating gazebo — for weddings, debuts, prenups, and teams.
+            Gardens, a pavilion, a country barn, and a floating gazebo — for weddings, birthdays,
+            anniversaries, and corporate days. We confirm dates and rates after you inquire. No walk-ins
+            or payments online.
           </p>
           <p className="mt-4 text-sm text-ivory/70">{eventOccasions.join(" · ")}</p>
           <div className="mt-8">

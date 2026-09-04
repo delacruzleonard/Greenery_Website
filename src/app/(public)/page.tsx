@@ -5,20 +5,21 @@ import { SignaturePlaces } from "@/components/home/SignaturePlaces";
 import { DiningTeaser } from "@/components/home/DiningTeaser";
 import { EventsTeaser } from "@/components/home/EventsTeaser";
 import { InquiryStrip } from "@/components/home/InquiryStrip";
-import { getExperiences, getRestaurants, getRooms, getSiteMedia } from "@/lib/cms";
+import { getExperiences, getRestaurants, getRooms, getSettingsMap, getSiteMedia } from "@/lib/cms";
 
 export default async function HomePage() {
-  const [rooms, restaurants, experiences, media] = await Promise.all([
+  const [rooms, restaurants, experiences, media, settings] = await Promise.all([
     getRooms(),
     getRestaurants(),
     getExperiences(),
     getSiteMedia(),
+    getSettingsMap(),
   ]);
 
   return (
     <>
       <HomeHero image={media.homeHero} />
-      <Intro />
+      <Intro title={settings.introTitle} subtitle={settings.introSubtitle} />
       <Pillars rooms={rooms} restaurants={restaurants} eventsImage={media.eventsTeaser} />
       <SignaturePlaces places={experiences.filter((item) => item.featured)} />
       <DiningTeaser restaurants={restaurants} />

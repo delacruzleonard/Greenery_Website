@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getRoomBySlug, getRooms } from "@/lib/cms";
-import { site } from "@/content/site";
+import { getRoomBySlug, getRooms, getSettingsMap } from "@/lib/cms";
 import { formatFromPrice } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
@@ -32,6 +31,7 @@ export default async function RoomDetailPage({ params }: Props) {
   const room = await getRoomBySlug(slug);
   if (!room) notFound();
   const all = await getRooms();
+  const settings = await getSettingsMap();
   const related = all.filter((item) => item.slug !== slug);
 
   return (
@@ -54,6 +54,11 @@ export default async function RoomDetailPage({ params }: Props) {
         <Container className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr]">
           <div>
             <p className="text-base leading-relaxed text-ink/75 md:text-lg">{room.description}</p>
+            {room.availabilityNote ? (
+              <p className="mt-6 border border-brass/40 bg-paper px-4 py-3 text-sm text-forest">
+                {room.availabilityNote}
+              </p>
+            ) : null}
             <ul className="mt-8 space-y-3 text-sm text-forest">
               {room.features.map((feature) => (
                 <li key={feature} className="border-b border-hairline pb-3">
@@ -71,7 +76,7 @@ export default async function RoomDetailPage({ params }: Props) {
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-xs text-ink/55">{site.ratesDisclaimer}</p>
+              <p className="mt-4 text-xs text-ink/55">{settings.ratesDisclaimer}</p>
             </div>
           </div>
           <RoomSidebar room={room} />

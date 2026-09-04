@@ -11,8 +11,8 @@ export function DiningTeaser({ restaurants }: { restaurants: Restaurant[] }) {
       <Container>
         <SectionHeader
           eyebrow="Three kitchens"
-          title="An international table"
-          subtitle="Day diners are welcome. Overnight guests take breakfast at Verdure."
+          title="Filipino and international tables"
+          subtitle="Day diners are welcome. Overnight guests take breakfast at Verdure. Italian, Japanese, and Chinese kitchens sit on the same estate."
         />
         <div className="mt-16 grid gap-8 md:grid-cols-3">
           {restaurants.map((restaurant, index) => (

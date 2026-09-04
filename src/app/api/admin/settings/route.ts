@@ -18,6 +18,20 @@ const SETTING_KEYS = [
   "aboutImageAlt",
   "aboutHeadline",
   "aboutBody",
+  "aboutGrounds",
+  "aboutStays",
+  "aboutDining",
+  "aboutFounders",
+  "aboutStewardship",
+  "aboutClose",
+  "houseRules",
+  "gettingHereCar",
+  "gettingHereTransit",
+  "ratesDisclaimer",
+  "checkIn",
+  "checkOut",
+  "introTitle",
+  "introSubtitle",
 ] as const;
 
 export async function GET() {

@@ -24,6 +24,9 @@ Copy from local `.env` (never commit that file):
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://PROJECT_REF.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable / legacy anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret / legacy service_role (server only) |
+| `NEXT_PUBLIC_SITE_URL` | Live origin, e.g. `https://YOUR-PROJECT.vercel.app` |
+| `RESEND_API_KEY` | From [resend.com](https://resend.com) (optional until you want auto emails) |
+| `EMAIL_FROM` | Verified sender, e.g. `The Greenery <bookings@your-domain>` |
 
 Redeploy after saving env vars.
 

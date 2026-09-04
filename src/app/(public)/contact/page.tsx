@@ -5,7 +5,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { InquiryForm } from "@/components/forms/InquiryForm";
 import { Button } from "@/components/ui/Button";
-import { getPublicContact, getRestaurants, getRooms } from "@/lib/cms";
+import { getPublicContact, getRestaurants, getRooms, getSettingsMap } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -13,10 +13,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const [rooms, restaurants, contact] = await Promise.all([
+  const [rooms, restaurants, contact, settings] = await Promise.all([
     getRooms(),
     getRestaurants(),
     getPublicContact(),
+    getSettingsMap(),
   ]);
 
   return (
@@ -91,6 +92,7 @@ export default async function ContactPage() {
                 compact
                 rooms={rooms.map((room) => ({ slug: room.slug, name: room.name }))}
                 roomsEmail={contact.roomsEmail}
+                ratesDisclaimer={settings.ratesDisclaimer}
               />
             </Suspense>
           </div>

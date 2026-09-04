@@ -11,7 +11,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Public site works without a database (content falls back to `src/content/`). Admin login and inquiry inbox need Supabase — follow [docs/supabase-setup.md](docs/supabase-setup.md). Deploy: [docs/deploy.md](docs/deploy.md).
+Public site works without a database (content falls back to `src/content/`). Admin login and inquiry inbox need Supabase — follow [docs/supabase-setup.md](docs/supabase-setup.md). Deploy: [docs/deploy.md](docs/deploy.md). Go-live: [docs/launch.md](docs/launch.md).
 
 ```bash
 copy .env.example .env

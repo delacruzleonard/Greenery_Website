@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { isHoneypotFilled, parseInquiry } from "@/lib/inquiry";
+import { getSettingsMap } from "@/lib/cms";
+import { sendInquiryEmails } from "@/lib/inquiry-email";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -32,5 +34,7 @@ export async function POST(request: Request) {
       status: "new",
     },
   });
+  const settings = await getSettingsMap();
+  await sendInquiryEmails(row, settings.roomsEmail);
   return NextResponse.json({ id: row.id, status: row.status }, { status: 201 });
 }

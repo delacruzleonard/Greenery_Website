@@ -4,7 +4,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { InquiryForm } from "@/components/forms/InquiryForm";
 import { LeafShadow } from "@/components/ui/LeafShadow";
-import { getPublicContact, getRooms } from "@/lib/cms";
+import { getPublicContact, getRooms, getSettingsMap } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Book Your Stay",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BookPage() {
-  const [rooms, contact] = await Promise.all([getRooms(), getPublicContact()]);
+  const [rooms, contact, settings] = await Promise.all([getRooms(), getPublicContact(), getSettingsMap()]);
 
   return (
     <div className="relative overflow-hidden">
@@ -32,6 +32,7 @@ export default async function BookPage() {
             <InquiryForm
               rooms={rooms.map((room) => ({ slug: room.slug, name: room.name }))}
               roomsEmail={contact.roomsEmail}
+              ratesDisclaimer={settings.ratesDisclaimer}
             />
           </Suspense>
           <p className="mt-12 text-center text-sm text-ink/60">

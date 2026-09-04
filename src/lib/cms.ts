@@ -14,11 +14,12 @@ import {
 } from "@/content/gallery";
 import type { Experience } from "@/content/experiences";
 import { experiences as fallbackExperiences } from "@/content/experiences";
+import { brand } from "@/content/brand";
 import { site } from "@/content/site";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 
-export const DEFAULT_ABOUT_HEADLINE = "A fifty-hectare American-inspired estate";
-export const DEFAULT_ABOUT_BODY = `The Greenery began in ${site.founded} as an events place. Over the years it grew into the hotel and resort guests know today: farmhouse villas, a mini railroad, infinity pools, a lighthouse and barn, and three international restaurants — still on the same land in Sabang, Baliwag.`;
+export const DEFAULT_ABOUT_HEADLINE = brand.aboutHeadline;
+export const DEFAULT_ABOUT_BODY = brand.aboutBody;
 
 function asJson<T>(value: unknown, fallback: T): T {
   return (value as T) ?? fallback;
@@ -117,8 +118,22 @@ export async function getSettingsMap() {
     eventsTeaserAlt: eventsTeaserImage.alt,
     aboutImageSrc: aboutImage.src,
     aboutImageAlt: aboutImage.alt,
-    aboutHeadline: DEFAULT_ABOUT_HEADLINE,
-    aboutBody: DEFAULT_ABOUT_BODY,
+    aboutHeadline: brand.aboutHeadline,
+    aboutBody: brand.aboutBody,
+    aboutGrounds: brand.aboutGrounds,
+    aboutStays: brand.aboutStays,
+    aboutDining: brand.aboutDining,
+    aboutFounders: brand.aboutFounders,
+    aboutStewardship: brand.aboutStewardship,
+    aboutClose: brand.aboutClose,
+    houseRules: brand.houseRules,
+    gettingHereCar: brand.gettingHereCar,
+    gettingHereTransit: brand.gettingHereTransit,
+    ratesDisclaimer: site.ratesDisclaimer,
+    checkIn: site.checkIn,
+    checkOut: site.checkOut,
+    introTitle: brand.introTitle,
+    introSubtitle: brand.introSubtitle,
   };
   if (!isDatabaseConfigured()) return defaults;
   try {
@@ -194,7 +209,17 @@ export async function getAbout() {
   return {
     headline: settings.aboutHeadline,
     body: settings.aboutBody,
+    grounds: settings.aboutGrounds,
+    stays: settings.aboutStays,
+    dining: settings.aboutDining,
+    founders: settings.aboutFounders,
+    stewardship: settings.aboutStewardship,
+    close: settings.aboutClose,
   };
+}
+
+export function publicSiteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || site.url).replace(/\/$/, "");
 }
 
 function mapExperience(row: {
@@ -234,6 +259,7 @@ function mapRoom(row: {
   amenities: unknown;
   images: unknown;
   rates: unknown;
+  availabilityNote?: string | null;
 }): Room {
   return {
     slug: row.slug,
@@ -250,6 +276,7 @@ function mapRoom(row: {
     amenities: asJson<Amenity[]>(row.amenities, []),
     images: asJson<GalleryImage[]>(row.images, []),
     rates: asJson<{ label: string; amount: string }[]>(row.rates, []),
+    availabilityNote: row.availabilityNote ?? "",
   };
 }
 

@@ -15,6 +15,7 @@ export type Room = {
   amenities: Amenity[];
   images: GalleryImage[];
   rates: { label: string; amount: string }[];
+  availabilityNote: string;
 };
 
 export const sharedStayAmenities: Amenity[] = [
@@ -59,6 +60,7 @@ export const rooms: Room[] = [
       { label: "1–2 persons", amount: "₱5,000 / night" },
       { label: "3–4 persons", amount: "₱7,500 / night" },
     ],
+    availabilityNote: "",
   },
   {
     slug: "single-villa",
@@ -97,6 +99,7 @@ export const rooms: Room[] = [
       { label: "3–4 persons", amount: "₱8,500 / night" },
       { label: "Extra person", amount: "₱1,150 / night" },
     ],
+    availabilityNote: "",
   },
   {
     slug: "corporate-room",
@@ -136,6 +139,7 @@ export const rooms: Room[] = [
       { label: "7 persons", amount: "₱9,530 / night" },
       { label: "8 persons", amount: "₱10,680 / night" },
     ],
+    availabilityNote: "",
   },
   {
     slug: "grand-villa",
@@ -173,6 +177,7 @@ export const rooms: Room[] = [
       { label: "10 persons", amount: "₱30,000 / night" },
       { label: "Extra person", amount: "₱1,150 / night" },
     ],
+    availabilityNote: "",
   },
 ];
 

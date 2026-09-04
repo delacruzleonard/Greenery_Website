@@ -41,6 +41,17 @@ export function LookEditor({ initial }: { initial: Record<string, string> }) {
     { key: "aboutImage" as const, label: "About photo", href: "/about" },
   ];
 
+  const aboutFields = [
+    ["aboutHeadline", "Headline", 1],
+    ["aboutBody", "Place", 5],
+    ["aboutGrounds", "Grounds", 4],
+    ["aboutStays", "Stays", 4],
+    ["aboutDining", "Dining and recreation", 4],
+    ["aboutFounders", "Founders", 5],
+    ["aboutStewardship", "Stewardship", 3],
+    ["aboutClose", "Closing", 3],
+  ] as const;
+
   return (
     <form
       className="mt-8 space-y-8"
@@ -54,12 +65,7 @@ export function LookEditor({ initial }: { initial: Record<string, string> }) {
           <div key={photo.key} className="border border-hairline bg-paper p-6">
             <div className="flex items-baseline justify-between">
               <p className="text-[11px] uppercase tracking-widest text-moss">{photo.label}</p>
-              <a
-                href={photo.href}
-                target="_blank"
-                className="text-[11px] uppercase tracking-widest text-brass"
-                rel="noreferrer"
-              >
+              <a href={photo.href} target="_blank" className="text-[11px] uppercase tracking-widest text-brass" rel="noreferrer">
                 View
               </a>
             </div>
@@ -76,23 +82,100 @@ export function LookEditor({ initial }: { initial: Record<string, string> }) {
           </div>
         ))}
       </div>
-      <div className="max-w-2xl border border-hairline bg-paper p-6">
-        <p className="text-[11px] uppercase tracking-widest text-moss">About copy</p>
-        <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
-          Headline
+      <div className="max-w-2xl space-y-4 border border-hairline bg-paper p-6">
+        <p className="text-[11px] uppercase tracking-widest text-moss">Home intro</p>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Title
           <input
             className={inputClass}
-            value={values.aboutHeadline ?? ""}
-            onChange={(event) => setValues((current) => ({ ...current, aboutHeadline: event.target.value }))}
+            value={values.introTitle ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, introTitle: event.target.value }))}
           />
         </label>
-        <label className="mt-4 block text-[11px] uppercase tracking-widest text-moss">
-          Body
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Subtitle
           <textarea
             className={areaClass}
-            rows={6}
-            value={values.aboutBody ?? ""}
-            onChange={(event) => setValues((current) => ({ ...current, aboutBody: event.target.value }))}
+            rows={4}
+            value={values.introSubtitle ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, introSubtitle: event.target.value }))}
+          />
+        </label>
+      </div>
+      <div className="max-w-2xl space-y-4 border border-hairline bg-paper p-6">
+        <p className="text-[11px] uppercase tracking-widest text-moss">About copy</p>
+        {aboutFields.map(([key, label, rows]) => (
+          <label key={key} className="block text-[11px] uppercase tracking-widest text-moss">
+            {label}
+            {rows === 1 ? (
+              <input
+                className={inputClass}
+                value={values[key] ?? ""}
+                onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))}
+              />
+            ) : (
+              <textarea
+                className={areaClass}
+                rows={rows}
+                value={values[key] ?? ""}
+                onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))}
+              />
+            )}
+          </label>
+        ))}
+      </div>
+      <div className="max-w-2xl space-y-4 border border-hairline bg-paper p-6">
+        <p className="text-[11px] uppercase tracking-widest text-moss">House rules and arriving</p>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          House rules (one per line)
+          <textarea
+            className={areaClass}
+            rows={8}
+            value={values.houseRules ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, houseRules: event.target.value }))}
+          />
+        </label>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Getting here — by car (one step per line)
+          <textarea
+            className={areaClass}
+            rows={4}
+            value={values.gettingHereCar ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, gettingHereCar: event.target.value }))}
+          />
+        </label>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Getting here — public transport
+          <textarea
+            className={areaClass}
+            rows={3}
+            value={values.gettingHereTransit ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, gettingHereTransit: event.target.value }))}
+          />
+        </label>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Check-in
+          <input
+            className={inputClass}
+            value={values.checkIn ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, checkIn: event.target.value }))}
+          />
+        </label>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Check-out
+          <input
+            className={inputClass}
+            value={values.checkOut ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, checkOut: event.target.value }))}
+          />
+        </label>
+        <label className="block text-[11px] uppercase tracking-widest text-moss">
+          Rates disclaimer
+          <textarea
+            className={areaClass}
+            rows={3}
+            value={values.ratesDisclaimer ?? ""}
+            onChange={(event) => setValues((current) => ({ ...current, ratesDisclaimer: event.target.value }))}
           />
         </label>
       </div>

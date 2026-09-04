@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/content/site";
-import { getRestaurants, getRooms } from "@/lib/cms";
+import { getRestaurants, getRooms, publicSiteUrl } from "@/lib/cms";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [rooms, restaurants] = await Promise.all([getRooms(), getRestaurants()]);
@@ -25,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   return [...staticPaths, ...dynamic].map((path) => ({
-    url: `${site.url}${path}`,
+    url: `${publicSiteUrl()}${path}`,
     lastModified: new Date(),
   }));
 }

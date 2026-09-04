@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { sharedStayAmenities } from "@/content/rooms";
-import { getRooms, getSiteMedia } from "@/lib/cms";
-import { site } from "@/content/site";
+import { getRooms, getSettingsMap, getSiteMedia } from "@/lib/cms";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { IconRow } from "@/components/ui/IconRow";
@@ -15,13 +14,13 @@ export const metadata: Metadata = {
 };
 
 export default async function StayPage() {
-  const [rooms, media] = await Promise.all([getRooms(), getSiteMedia()]);
+  const [rooms, media, settings] = await Promise.all([getRooms(), getSiteMedia(), getSettingsMap()]);
   return (
     <>
       <PageHero
         eyebrow="Accommodations"
         title="Stay"
-        subtitle="All stays include breakfast, pool access, and resort entrance. Check-in 2:00 PM · Check-out 12:00 NN."
+        subtitle={`All stays include breakfast, pool access, and resort entrance. Check-in ${settings.checkIn} · Check-out ${settings.checkOut}.`}
         image={media.stayHero}
         crumbs={[
           { href: "/", label: "Home" },
@@ -44,7 +43,7 @@ export default async function StayPage() {
             ))}
           </div>
           <p className="mx-auto mt-16 max-w-2xl text-center text-sm leading-relaxed text-ink/60">
-            {site.ratesDisclaimer} No walk-ins. Outside food and cooking are not allowed.
+            {settings.ratesDisclaimer} No walk-ins. Outside food and cooking are not allowed.
           </p>
         </Container>
       </section>
